@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+# service-account keys
+*service-account*.json
+*-sa.json
+# data: only the manifest is tracked
+data/*
+!data/manifest.csv
+.vitest-cache/
