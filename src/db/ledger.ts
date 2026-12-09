@@ -1,9 +1,5 @@
 import { sql, type Insertable } from 'kysely';
-import {
-  LlmCallInsert,
-  type LlmLedger,
-  type SpendQuery,
-} from '../schemas/llmCall.js';
+import { LlmCallInsert, type LlmLedger, type SpendQuery } from '../schemas/llmCall.js';
 import { withSystem, type TxRunner } from './client.js';
 import type { LlmCalls } from './types.js';
 

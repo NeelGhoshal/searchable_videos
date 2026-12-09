@@ -1,0 +1,257 @@
+{
+  "title": "TOZO NC9 S Budget Wireless Earbuds: 7-Month Review",
+  "oneLiner": "After seven months of use, the ~$20 TOZO NC9 S earbuds prove to be decent, worry-free everyday earbuds despite minor fit and durability drawbacks.",
+  "summary": "The reviewer shares a seven-month review of the TOZO NC9 S wireless earbuds, which he purchased on Amazon for just over $20 after repeatedly losing expensive $150+ earbuds. He praises their affordable price, standard pill-shaped case with a digital battery percentage display, included small/medium/large ear tips, reliable Bluetooth connectivity, decent sound quality and bass, and surprisingly effective active noise cancellation. Phone call microphone quality is also acceptable with no complaints from callers. On the downside, the earbuds tend to fall out while running unless held in place with a bandana or wave cap, the touch controls are overly sensitive compared to physical buttons, the case scratches easily, and the unit is not waterproof (an accidental trip through the laundry damaged the case display and made one earbud glitchy). Overall, he calls them 'mid' earbuds that are still well worth buying as a low-stress everyday option you will not panic over losing.",
+  "language": "en",
+  "durationSec": 189,
+  "contentType": "long_term",
+  "products": [
+    {
+      "name": "NC9 S",
+      "brand": "TOZO",
+      "category": "earbuds",
+      "modelNumber": "NC9S",
+      "isPrimary": true,
+      "priceMentioned": {
+        "amount": 20,
+        "currency": "USD"
+      }
+    }
+  ],
+  "topics": [
+    "budget wireless earbuds",
+    "active noise cancellation",
+    "7-month review",
+    "gym and running fit",
+    "sound quality",
+    "durability"
+  ],
+  "aspectSentiments": [
+    {
+      "aspect": "price",
+      "polarity": "positive",
+      "intensity": 5,
+      "evidence": "Bought for a little over $20, making them cheap enough that losing one is not stressful.",
+      "startSec": 19
+    },
+    {
+      "aspect": "design",
+      "polarity": "positive",
+      "intensity": 3,
+      "evidence": "Features a standard pill-shaped case he likes, a digital battery display, and S/M/L ear tips.",
+      "startSec": 27
+    },
+    {
+      "aspect": "durability",
+      "polarity": "negative",
+      "intensity": 3,
+      "evidence": "The case scratches easily, and the earbuds are not waterproof after being damaged in the laundry.",
+      "startSec": 40
+    },
+    {
+      "aspect": "usability",
+      "polarity": "mixed",
+      "intensity": 3,
+      "evidence": "Good for everyday and gym use, but they fall out when running and have overly sensitive touch controls.",
+      "startSec": 59
+    },
+    {
+      "aspect": "sound",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Sound quality and bass are fairly decent for under $30, ANC blocks background noise well, and call mic gets no complaints.",
+      "startSec": 92
+    },
+    {
+      "aspect": "performance",
+      "polarity": "positive",
+      "intensity": 3,
+      "evidence": "Bluetooth connects reliably across all of his devices without any problems.",
+      "startSec": 120
+    },
+    {
+      "aspect": "value",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Calls them 'mid' earbuds after 7 months, but says they are worth buying for everyday use at $20.",
+      "startSec": 150
+    }
+  ],
+  "complaints": [
+    {
+      "text": "The earbuds fall out while running, requiring a bandana or wave cap to hold them in place.",
+      "aspect": "usability",
+      "severity": 3,
+      "startSec": 71
+    },
+    {
+      "text": "Touch controls are overly sensitive, making physical buttons preferable.",
+      "aspect": "usability",
+      "severity": 2,
+      "startSec": 84
+    },
+    {
+      "text": "The charging case collects scratches easily.",
+      "aspect": "durability",
+      "severity": 2,
+      "startSec": 137
+    },
+    {
+      "text": "They are not waterproof; accidentally washing them messed up the case display and left one earbud glitchy.",
+      "aspect": "durability",
+      "severity": 2,
+      "startSec": 148
+    }
+  ],
+  "praises": [
+    {
+      "text": "Very inexpensive at just over $20.",
+      "aspect": "price",
+      "severity": 5,
+      "startSec": 19
+    },
+    {
+      "text": "Charging case includes a digital display showing battery percentage.",
+      "aspect": "design",
+      "severity": 3,
+      "startSec": 36
+    },
+    {
+      "text": "Comes with small, medium, and large ear tips for a good everyday and gym fit.",
+      "aspect": "design",
+      "severity": 3,
+      "startSec": 51
+    },
+    {
+      "text": "Sound quality is fairly decent and the bass is not bad at all for under $30.",
+      "aspect": "sound",
+      "severity": 3,
+      "startSec": 93
+    },
+    {
+      "text": "Active noise cancellation is surprisingly effective and blocks out background noise.",
+      "aspect": "sound",
+      "severity": 4,
+      "startSec": 106
+    },
+    {
+      "text": "No Bluetooth connectivity problems across multiple devices.",
+      "aspect": "performance",
+      "severity": 3,
+      "startSec": 123
+    },
+    {
+      "text": "Great everyday value because you do not have to panic about losing them like expensive earbuds.",
+      "aspect": "value",
+      "severity": 4,
+      "startSec": 162
+    }
+  ],
+  "verdict": {
+    "recommendation": "buy",
+    "score10": null,
+    "audience": "People who keep losing expensive earbuds and want a cheap, decent pair for everyday and gym use."
+  },
+  "segments": [
+    {
+      "startSec": 0,
+      "endSec": 26,
+      "kind": "intro",
+      "description": "Introduces the problem of losing expensive earbuds and presents the ~$20 TOZO NC9 S from Amazon."
+    },
+    {
+      "startSec": 26,
+      "endSec": 59,
+      "kind": "design",
+      "description": "Covers the pill-shaped case, damaged digital battery display, and included S/M/L ear tips."
+    },
+    {
+      "startSec": 59,
+      "endSec": 92,
+      "kind": "features",
+      "description": "Discusses fit during gym workouts versus running, as well as the sensitive touch controls."
+    },
+    {
+      "startSec": 92,
+      "endSec": 119,
+      "kind": "sound",
+      "description": "Evaluates sound quality, bass, comparison to $150+ earbuds, and active noise cancellation."
+    },
+    {
+      "startSec": 119,
+      "endSec": 150,
+      "kind": "performance",
+      "description": "Mentions Bluetooth pairing, phone call mic quality, case scratches, and laundry water damage."
+    },
+    {
+      "startSec": 150,
+      "endSec": 189,
+      "kind": "verdict",
+      "description": "Gives a 7-month verdict recommending them as low-stress everyday earbuds."
+    }
+  ],
+  "transcriptHighlights": [
+    {
+      "quote": "These, my friend, are the TOZO NC9 S. They ran me about a little over 20 bucks when I bought them.",
+      "startSec": 15,
+      "speaker": "Host"
+    },
+    {
+      "quote": "For running, these do come out, so I had to find like a bandana or like a wave cap or something to really hold these in while I run.",
+      "startSec": 71,
+      "speaker": "Host"
+    },
+    {
+      "quote": "I'm kind of iffy about touch controls, you know, because they're so sensitive.",
+      "startSec": 84,
+      "speaker": "Host"
+    },
+    {
+      "quote": "As far as sound quality, they're actually fairly decent and the bass isn't bad at all.",
+      "startSec": 92,
+      "speaker": "Host"
+    },
+    {
+      "quote": "Surprisingly, the active noise cancellation is actually pretty good as well, especially considering how cheap the earbuds were.",
+      "startSec": 106,
+      "speaker": "Host"
+    },
+    {
+      "quote": "So the issue I do have with these are the case collects scratches easily.",
+      "startSec": 135,
+      "speaker": "Host"
+    },
+    {
+      "quote": "Having used them for seven months now, I would definitely say these are mid earbuds, but that's all I need for everyday use, and I do think they're worth buying.",
+      "startSec": 154,
+      "speaker": "Host"
+    }
+  ],
+  "onScreenText": [
+    {
+      "text": "TOZO",
+      "startSec": 16
+    },
+    {
+      "text": "-$20",
+      "startSec": 21
+    }
+  ],
+  "speakers": [
+    {
+      "label": "Host",
+      "role": "host"
+    }
+  ],
+  "sponsorship": {
+    "sponsored": false,
+    "sponsor": null
+  },
+  "qualityFlags": {
+    "no_speech": false,
+    "music_only": false,
+    "non_english": false,
+    "not_a_review": false,
+    "low_audio": false
+  }
+}

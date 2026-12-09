@@ -68,12 +68,7 @@ describe('createPgLedger', () => {
     expect(await ledger.spentUsd({ since, runId: null })).toBeGreaterThanOrEqual(0.003234);
 
     const rows = await withSystem((trx) =>
-      trx
-        .selectFrom('llm_calls')
-        .selectAll()
-        .where('run_id', '=', runId)
-        .orderBy('id')
-        .execute(),
+      trx.selectFrom('llm_calls').selectAll().where('run_id', '=', runId).orderBy('id').execute(),
     );
     expect(rows).toHaveLength(3);
     expect(rows[0]).toMatchObject({
@@ -120,8 +115,8 @@ describe('createPgLedger', () => {
     await expect(
       withSystem((trx) => trx.deleteFrom('llm_calls').where('run_id', '=', runId).execute()),
     ).rejects.toThrow(/permission denied/);
-    await expect(
-      withSystem((trx) => sql`truncate llm_calls`.execute(trx)),
-    ).rejects.toThrow(/permission denied/);
+    await expect(withSystem((trx) => sql`truncate llm_calls`.execute(trx))).rejects.toThrow(
+      /permission denied/,
+    );
   });
 });

@@ -4,9 +4,9 @@ This project makes a library of short videos searchable in natural language. Gem
 
 The first target (MVP) is 25–30 public product-review videos and 60 labelled queries. It should answer questions like "which videos complain about price?" with timestamped citations.
 
-> **Status:** P0 passed on 2026-12-09 (`docs/gates/P0.md`). P1 runs on branch `phase/1-ingest`, and its plan is in `docs/gates/P1.md`. Update the **Current phase** line below whenever a gate passes.
+> **Status:** P1 passed on 2026-12-09 (`docs/gates/P1.md`). The P2 plan is in `docs/gates/P2.md`. Its contracts C1–C3 were frozen at T0 on 2026-12-09. All work is on `main`. Agents never commit; the user reviews and commits (§9). Update the **Current phase** line below whenever a gate passes.
 >
-> **Current phase:** P1
+> **Current phase:** P2
 
 ---
 
@@ -68,7 +68,7 @@ These are planned scripts. Create them in P0 and keep this list accurate.
 
 | Command | What it does |
 |---|---|
-| `pnpm check` | Typecheck + lint + unit tests. No network, no DB. **Required before every commit.** |
+| `pnpm check` | Typecheck + lint + `format:check` (prettier) + unit tests. No network, no DB. **Required before every commit.** `pnpm format` fixes formatting. `.prettierignore` excludes `CLAUDE.md`, `docs`, `prompts`, the eval labels and the generated `src/db/types.ts`. |
 | `pnpm test:int` | Integration tests against the compose DB. Includes the RLS leak tests. |
 | `pnpm test:live` | A few real Gemini calls, which cost money. The script sets `LIVE=1` through cross-env. Live tests skip unless `LIVE=1`, so the unit and int runs never call Gemini. All other tests use `test/fixtures/gemini`. |
 | `pnpm db:up` / `pnpm db:migrate` / `pnpm db:codegen` | Start the DB. On a fresh volume, `db/init/00-roles.sh` creates the roles and extensions. Run migrations as `app_owner`. Regenerate types. |
@@ -76,7 +76,9 @@ These are planned scripts. Create them in P0 and keep this list accurate.
 | `pnpm db:seed` | Idempotently create the `mvp` tenant (P1). |
 | `pnpm manifest:check` | Validate `data/manifest.csv`: its schema and the P1 composition rules (P1). |
 | `pnpm ingest` | Ingest the videos listed in the manifest. |
-| `pnpm describe [--dry-run] [--force-reprocess]` | Generate descriptions. |
+| `pnpm describe [--dry-run] [--force-reprocess] [--only <keys>] [--model <id>] [--no-promote]` | Generate descriptions (P2). `--no-promote` requires `--only` and leaves `is_current` alone (the side-by-side run). Run `pnpm ingest` first, so that no Files API upload is about to expire. |
+| `pnpm gold:prelabel` | Pre-label the 5 P2 gold descriptions with `MODEL_GOLD` into `eval/gold/<key>.prelabel.json`, skipping existing files (`src/cli/gold.ts prelabel`). Eval agent only. |
+| `pnpm eval:gold [--validate]` | `--validate` checks that `eval/gold/<key>.json` parses as v1 and passes S1–S6, and runs without `.env`. Without it, prints the P2 gold metrics for `MODEL_DESCRIBE` and `MODEL_DESCRIBE_FALLBACK` side by side (`src/cli/eval-gold.ts`). |
 | `pnpm embed` | Chunk and embed descriptions. |
 | `pnpm eval [--set dev\|holdout]` | Run eval. `pnpm eval:compare <runA> <runB>` compares two runs. `pnpm eval:load` copies JSONL into the DB. |
 | `pnpm dev:api` / `pnpm dev:web` | Start the API / the UI. |
@@ -103,14 +105,18 @@ These are planned scripts. Create them in P0 and keep this list accurate.
 **Schema rules:**
 - Use `.nullable()`, never `.optional()`.
 - No unions and no recursion (stay inside Gemini's schema subset).
+- Only JSON-Schema-expressible constraints. `videoDescriptionJsonSchema()` asserts the allowed keyword subset (ADR-002 A).
+- All free text is in English, translated when needed.
 
-**Call settings:** `responseMimeType: 'application/json'` + `responseJsonSchema`, thinking low, `mediaResolution` LOW when the video is over 120s. On Gemini 3 and 4, the default, LOW and MEDIUM settings all cost 70 tokens per frame. HIGH costs 280 per frame and needs an ADR (ADR-005).
+**Call settings:** `responseMimeType: 'application/json'` + `responseJsonSchema`, thinking low. `responseJsonSchema` is `servingSchema(videoDescriptionJsonSchema())`, which is the contract minus `minItems`/`maxItems`, because Gemini rejects the full contract as "too many states". The prompt states every list cap, and zod enforces the full contract after the call (ADR-002 A amendment). Other settings: `mediaResolution` LOW when the video is over 120s. On Gemini 3 and 4, the default, LOW and MEDIUM settings all cost 70 tokens per frame. HIGH costs 280 per frame and needs an ADR (ADR-005).
 
-**Semantic checks after parsing:**
-- every timestamp (integer seconds) ≤ ffprobe duration
-- segments ordered and non-overlapping
-- exactly one `isPrimary` product when `products` is non-empty
-- every complaint's aspect also appears in aspectSentiments as negative or mixed
+**Semantic checks after parsing** (`semanticChecks()` in the contract, shared by describe and gold validation):
+- S1: every timestamp (integer seconds) ≤ the ffprobe duration, which overwrites the model's `durationSec`
+- S2: segments ordered, `startSec < endSec`, non-overlapping
+- S3: exactly one `isPrimary` product when `products` is non-empty
+- S4: an empty `products` requires `qualityFlags.not_a_review`
+- S5: every complaint's aspect also appears in aspectSentiments as negative or mixed
+- S6: aspectSentiments aspects are unique (the `video_aspects` PK)
 
 If any check fails, make one repair call. If it still fails, set `valid=false` and mark it `needs_review`.
 
@@ -182,6 +188,7 @@ At every gate:
 - The **reviewer-qa** agent runs a review and an eval report.
 - The **architect** signs off in `docs/gates/PN.md`.
 - Then update **Current phase** at the top of this file.
+- The user reviews the diff and commits it to `main`. There are no phase branches, and agents never commit (§9).
 
 ### P0 Setup
 1. The repo stays in OneDrive, with the §2 mitigations (user decision, 2026-12-09).
@@ -438,12 +445,14 @@ NEXT: proposed task + owner
 - retry with fake timers
 - budget guard
 
-A new module ships with its tests in the same commit.
+A new module ships with its tests in the same handoff, so they land in the same commit.
 
-**Commits:**
-- Conventional Commits, on branch `phase/N-slug`.
-- One logical change per commit, and `pnpm check` green.
-- Retrieval commits include the eval line from §1.
+**Commits** (user decision, 2026-12-09):
+- All work happens on `main`. There are no phase branches.
+- **Agents never commit, push or create branches.** They leave their changes in the working tree and list them under CHANGED in their handoff (§7). The user reviews the diff and commits.
+- `pnpm check` is green before every commit. An agent's `done` already requires it (§7).
+- Retrieval-affecting handoffs put the §1 eval line under VERIFIED, and the user copies it into the commit body.
+- Recommended for the user, not a gate requirement: Conventional Commits, with one logical change per commit.
 
 **Windows:**
 - No bash-only package scripts.

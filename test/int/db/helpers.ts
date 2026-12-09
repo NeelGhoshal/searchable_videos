@@ -54,9 +54,32 @@ export async function dropTenant(owner: pg.Pool, id: string): Promise<void> {
   try {
     await client.query('BEGIN');
     await client.query("select set_config('app.tenant_id', $1, true)", [id]);
+    await client.query('delete from video_aspects where tenant_id = $1', [id]);
+    await client.query('delete from video_descriptions where tenant_id = $1', [id]);
     await client.query('delete from videos where tenant_id = $1', [id]);
     await client.query('delete from tenants where id = $1', [id]);
     await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/** Run `fn` on a raw app_owner client in a transaction scoped to `tenantId` (FORCE RLS applies). */
+export async function ownerTx<T>(
+  owner: pg.Pool,
+  tenantId: string,
+  fn: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
+  const client = await owner.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query("select set_config('app.tenant_id', $1, true)", [tenantId]);
+    const out = await fn(client);
+    await client.query('COMMIT');
+    return out;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

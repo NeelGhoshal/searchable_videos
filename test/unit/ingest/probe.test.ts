@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { extForMime, mimeForExt, parseFfprobe } from '../../../src/ingest/probe.js';
+import {
+  canonicalExt,
+  canonicalExtOfPath,
+  extForMime,
+  mimeForExt,
+  parseFfprobe,
+} from '../../../src/ingest/probe.js';
+import { localVideoPath } from '../../../src/ingest/orchestrator.js';
 
 const json = (o: unknown): string => JSON.stringify(o);
 
@@ -35,5 +42,25 @@ describe('parseFfprobe', () => {
     expect(extForMime('video/mp4')).toBe('mp4');
     expect(() => mimeForExt('avi')).toThrow();
     expect(() => extForMime('video/x-flv')).toThrow();
+  });
+});
+
+describe('one extension rule for download and probe (P1 L4)', () => {
+  it('maps .m4v to mp4 and keeps the other extensions', () => {
+    expect(canonicalExt('m4v')).toBe('mp4');
+    expect(canonicalExt('.M4V')).toBe('mp4');
+    expect(canonicalExt('webm')).toBe('webm');
+    expect(canonicalExtOfPath('/tmp/work/video.m4v')).toBe('mp4');
+    expect(() => canonicalExt('avi')).toThrow();
+    expect(() => canonicalExtOfPath('/tmp/noext')).toThrow(/no extension/);
+  });
+
+  it('the name download stores is the name the orchestrator looks up, for every extension', () => {
+    const sha256 = 'a'.repeat(64);
+    for (const ext of ['mp4', 'm4v', 'mov', 'webm', 'mkv']) {
+      const written = `${sha256}.${canonicalExtOfPath(`/tmp/work/video.${ext}`)}`;
+      const looked = localVideoPath('', { contentSha256: sha256, mimeType: mimeForExt(ext) });
+      expect(looked.endsWith(written)).toBe(true);
+    }
   });
 });

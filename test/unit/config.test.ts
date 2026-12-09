@@ -31,9 +31,7 @@ describe('parseEnv', () => {
   });
 
   it('requires project and location in Vertex mode', () => {
-    expect(() => parseEnv({ GOOGLE_GENAI_USE_VERTEXAI: 'true' })).toThrow(
-      /GOOGLE_CLOUD_PROJECT/,
-    );
+    expect(() => parseEnv({ GOOGLE_GENAI_USE_VERTEXAI: 'true' })).toThrow(/GOOGLE_CLOUD_PROJECT/);
     const env = parseEnv({
       GOOGLE_GENAI_USE_VERTEXAI: 'true',
       GOOGLE_CLOUD_PROJECT: 'p',

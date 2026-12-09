@@ -4,6 +4,7 @@ import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { execa } from 'execa';
 import { pipeHashed } from './hash.js';
+import { canonicalExtOfPath } from './probe.js';
 
 export interface DownloadedVideo {
   /** Final path: `<videosDir>/<sha256>.<ext>`. */
@@ -134,7 +135,8 @@ export class YtDlpDownloader implements Downloader {
         throw new Error(`yt-dlp failed${detail ? `: ${detail}` : ''}`, { cause: err });
       }
       const file = await pickDownloadedFile(work);
-      const ext = file.slice(file.lastIndexOf('.') + 1).toLowerCase();
+      // One rule for the extension (P1 L4): the stored name must match what extForMime derives.
+      const ext = canonicalExtOfPath(file);
       return await commitVideoFile(file, this.opts.videosDir, ext, signal);
     } finally {
       await rm(work, { recursive: true, force: true });

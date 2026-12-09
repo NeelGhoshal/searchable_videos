@@ -1,0 +1,579 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`videoDescriptionJsonSchema (C1) > matches the committed snapshot (any change bumps SCHEMA_VERSION) 1`] = `
+{
+  "additionalProperties": false,
+  "properties": {
+    "aspectSentiments": {
+      "description": "At most one entry per aspect. Every complaint aspect is here as negative or mixed.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect": {
+            "enum": [
+              "price",
+              "value",
+              "build_quality",
+              "durability",
+              "performance",
+              "battery",
+              "design",
+              "usability",
+              "software",
+              "sound",
+              "camera",
+              "customer_service",
+              "other",
+            ],
+            "type": "string",
+          },
+          "evidence": {
+            "description": "What the reviewer says or shows that supports this.",
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+          },
+          "intensity": {
+            "description": "1 = slight, 5 = very strong.",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "polarity": {
+            "enum": [
+              "positive",
+              "negative",
+              "mixed",
+              "neutral",
+            ],
+            "type": "string",
+          },
+          "startSec": {
+            "description": "Whole seconds from the start of the video, at most its length.",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "aspect",
+          "polarity",
+          "intensity",
+          "evidence",
+          "startSec",
+        ],
+        "type": "object",
+      },
+      "maxItems": 13,
+      "type": "array",
+    },
+    "complaints": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect": {
+            "enum": [
+              "price",
+              "value",
+              "build_quality",
+              "durability",
+              "performance",
+              "battery",
+              "design",
+              "usability",
+              "software",
+              "sound",
+              "camera",
+              "customer_service",
+              "other",
+            ],
+            "type": "string",
+          },
+          "severity": {
+            "description": "1 = minor, 5 = major.",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "startSec": {
+            "description": "Whole seconds from the start of the video, at most its length.",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "text": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+          },
+        },
+        "required": [
+          "text",
+          "aspect",
+          "severity",
+          "startSec",
+        ],
+        "type": "object",
+      },
+      "maxItems": 15,
+      "type": "array",
+    },
+    "contentType": {
+      "enum": [
+        "review",
+        "comparison",
+        "unboxing",
+        "long_term",
+        "first_impressions",
+        "sponsored_ad",
+        "other",
+      ],
+      "type": "string",
+    },
+    "durationSec": {
+      "description": "Video length in whole seconds.",
+      "maximum": 86400,
+      "minimum": 1,
+      "type": "integer",
+    },
+    "language": {
+      "description": "BCP-47 code of the primary spoken language, for example en, de or pt-BR.",
+      "maxLength": 35,
+      "minLength": 2,
+      "type": "string",
+    },
+    "onScreenText": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "startSec": {
+            "description": "Whole seconds from the start of the video, at most its length.",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "text": {
+            "description": "Text shown on screen, in English (translated if needed).",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+          },
+        },
+        "required": [
+          "text",
+          "startSec",
+        ],
+        "type": "object",
+      },
+      "maxItems": 20,
+      "type": "array",
+    },
+    "oneLiner": {
+      "description": "One sentence: what the video is and its bottom line.",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string",
+    },
+    "praises": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect": {
+            "enum": [
+              "price",
+              "value",
+              "build_quality",
+              "durability",
+              "performance",
+              "battery",
+              "design",
+              "usability",
+              "software",
+              "sound",
+              "camera",
+              "customer_service",
+              "other",
+            ],
+            "type": "string",
+          },
+          "severity": {
+            "description": "1 = minor, 5 = major.",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "startSec": {
+            "description": "Whole seconds from the start of the video, at most its length.",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "text": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+          },
+        },
+        "required": [
+          "text",
+          "aspect",
+          "severity",
+          "startSec",
+        ],
+        "type": "object",
+      },
+      "maxItems": 15,
+      "type": "array",
+    },
+    "products": {
+      "description": "Exactly one has isPrimary. Empty only when qualityFlags.not_a_review is true.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "category": {
+            "description": "Generic lowercase category, for example earbuds, smartphone, laptop.",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string",
+          },
+          "isPrimary": {
+            "description": "True for the one product the video is mainly about.",
+            "type": "boolean",
+          },
+          "modelNumber": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "name": {
+            "description": "Product name as stated, without the brand.",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+          },
+          "priceMentioned": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "maximum": 10000000,
+                    "minimum": 0,
+                    "type": "number",
+                  },
+                  "currency": {
+                    "description": "ISO-4217 code, for example USD or EUR.",
+                    "maxLength": 3,
+                    "minLength": 3,
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                ],
+                "type": "object",
+              },
+              {
+                "type": "null",
+              },
+            ],
+            "description": "A price stated in the video, else null.",
+          },
+        },
+        "required": [
+          "name",
+          "brand",
+          "category",
+          "modelNumber",
+          "isPrimary",
+          "priceMentioned",
+        ],
+        "type": "object",
+      },
+      "maxItems": 5,
+      "type": "array",
+    },
+    "qualityFlags": {
+      "additionalProperties": false,
+      "properties": {
+        "low_audio": {
+          "description": "Speech is hard to make out.",
+          "type": "boolean",
+        },
+        "music_only": {
+          "description": "The audio is only music.",
+          "type": "boolean",
+        },
+        "no_speech": {
+          "description": "Nobody speaks.",
+          "type": "boolean",
+        },
+        "non_english": {
+          "description": "The primary spoken language is not English.",
+          "type": "boolean",
+        },
+        "not_a_review": {
+          "description": "Not a review, comparison, unboxing or first look of a product.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "no_speech",
+        "music_only",
+        "non_english",
+        "not_a_review",
+        "low_audio",
+      ],
+      "type": "object",
+    },
+    "segments": {
+      "description": "In time order and not overlapping, each with startSec < endSec.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string",
+          },
+          "endSec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "kind": {
+            "enum": [
+              "intro",
+              "unboxing",
+              "design",
+              "features",
+              "performance",
+              "battery",
+              "camera",
+              "sound",
+              "software",
+              "comparison",
+              "pricing",
+              "verdict",
+              "sponsor",
+              "other",
+            ],
+            "type": "string",
+          },
+          "startSec": {
+            "description": "Whole seconds from the start of the video, at most its length.",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "startSec",
+          "endSec",
+          "kind",
+          "description",
+        ],
+        "type": "object",
+      },
+      "maxItems": 20,
+      "type": "array",
+    },
+    "speakers": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "description": "For example Host or Guest 1.",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string",
+          },
+          "role": {
+            "enum": [
+              "host",
+              "guest",
+              "voiceover",
+              "other",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "label",
+          "role",
+        ],
+        "type": "object",
+      },
+      "maxItems": 5,
+      "type": "array",
+    },
+    "sponsorship": {
+      "additionalProperties": false,
+      "properties": {
+        "sponsor": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string",
+            },
+            {
+              "type": "null",
+            },
+          ],
+        },
+        "sponsored": {
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "sponsored",
+        "sponsor",
+      ],
+      "type": "object",
+    },
+    "summary": {
+      "description": "300 to 1500 characters: what was reviewed, the main praises and complaints, and the verdict.",
+      "maxLength": 1500,
+      "minLength": 300,
+      "type": "string",
+    },
+    "title": {
+      "description": "A descriptive English title.",
+      "maxLength": 150,
+      "minLength": 1,
+      "type": "string",
+    },
+    "topics": {
+      "description": "Short topic tags.",
+      "items": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string",
+      },
+      "maxItems": 10,
+      "type": "array",
+    },
+    "transcriptHighlights": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "description": "A key spoken line, in English (translated if needed).",
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+            "description": "A speakers[].label, or null when unclear.",
+          },
+          "startSec": {
+            "description": "Whole seconds from the start of the video, at most its length.",
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "quote",
+          "startSec",
+          "speaker",
+        ],
+        "type": "object",
+      },
+      "maxItems": 12,
+      "type": "array",
+    },
+    "verdict": {
+      "additionalProperties": false,
+      "properties": {
+        "audience": {
+          "description": "Who the reviewer says the product suits.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string",
+        },
+        "recommendation": {
+          "enum": [
+            "buy",
+            "buy_with_caveats",
+            "skip",
+            "unclear",
+          ],
+          "type": "string",
+        },
+        "score10": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Score out of 10 if the reviewer gives one, else null.",
+        },
+      },
+      "required": [
+        "recommendation",
+        "score10",
+        "audience",
+      ],
+      "type": "object",
+    },
+  },
+  "required": [
+    "title",
+    "oneLiner",
+    "summary",
+    "language",
+    "durationSec",
+    "contentType",
+    "products",
+    "topics",
+    "aspectSentiments",
+    "complaints",
+    "praises",
+    "verdict",
+    "segments",
+    "transcriptHighlights",
+    "onScreenText",
+    "speakers",
+    "sponsorship",
+    "qualityFlags",
+  ],
+  "type": "object",
+}
+`;

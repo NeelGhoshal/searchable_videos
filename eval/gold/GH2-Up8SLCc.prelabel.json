@@ -1,0 +1,217 @@
+{
+  "title": "Beats Wireless Earbuds Review: Battery Life, Fit, Compatibility, and Noise Cancelling",
+  "oneLiner": "Stephanie shares a glowing review of her Beats wireless earbuds, praising their 24-hour total battery life, comfortable fit, Apple and Android compatibility, and noise cancellation.",
+  "summary": "Stephanie reviews a pair of Beats wireless earbuds that she has been using with her Android phone. She highlights the battery performance, noting that the earbuds hold 8 hours of charge on their own and provide up to 24 hours of total listening time when combined with the charging case, which supplies an additional 16 hours. She praises the ergonomic push-and-twist fit, explaining that the earbuds feel very secure and do not cause ear aches after 30 to 40 minutes like other earbuds she has tried, while also including extra ear tip sizes. Compatibility covers both Apple and Android devices: iPhone users can connect seamlessly without an app just like AirPods, whereas Android users download the Beats app for firmware updates, settings adjustments, and renaming. She also raves about the audio quality, spatial audio, ambient sound passthrough, and noise cancellation for airplanes, the gym, or tuning out noise at home. With no complaints, compact sizing, multiple color options, and available accessory cases, she says she loves them.",
+  "language": "en",
+  "durationSec": 137,
+  "contentType": "review",
+  "products": [
+    {
+      "name": "Wireless Earbuds",
+      "brand": "Beats",
+      "category": "earbuds",
+      "modelNumber": null,
+      "isPrimary": true,
+      "priceMentioned": null
+    }
+  ],
+  "topics": [
+    "wireless earbuds",
+    "battery life",
+    "earbud comfort and fit",
+    "Android and Apple compatibility",
+    "active noise cancellation",
+    "spatial audio"
+  ],
+  "aspectSentiments": [
+    {
+      "aspect": "battery",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Provides up to 24 hours of total listening time, with 8 hours in the earbuds and 16 additional hours from the charging case.",
+      "startSec": 9
+    },
+    {
+      "aspect": "design",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Fits comfortably and securely without causing ear pain, includes multiple ear mold sizes, comes in different colors, and has a compact case.",
+      "startSec": 35
+    },
+    {
+      "aspect": "usability",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Easy push-and-twist fit that stays put, works across both Android and Apple phones, and pairs seamlessly on iPhones.",
+      "startSec": 50
+    },
+    {
+      "aspect": "software",
+      "polarity": "positive",
+      "intensity": 3,
+      "evidence": "Connects natively without an app on Apple phones, while the Beats app on Android enables firmware updates, settings changes, and renaming.",
+      "startSec": 113
+    },
+    {
+      "aspect": "sound",
+      "polarity": "positive",
+      "intensity": 5,
+      "evidence": "Features spatial technology, natural ambient sound passthrough, great audio quality, and noise cancelling described as perfect.",
+      "startSec": 133
+    }
+  ],
+  "complaints": [],
+  "praises": [
+    {
+      "text": "Delivers up to 24 hours of combined listening time with 8 hours in the earbuds and 16 extra hours from the charging case.",
+      "aspect": "battery",
+      "severity": 4,
+      "startSec": 11
+    },
+    {
+      "text": "Comfortable fit that does not make ears ache after 30 or 40 minutes of wear.",
+      "aspect": "design",
+      "severity": 4,
+      "startSec": 38
+    },
+    {
+      "text": "Push-and-twist insertion feels very secure and stays in place.",
+      "aspect": "usability",
+      "severity": 4,
+      "startSec": 50
+    },
+    {
+      "text": "Includes additional ear tip molds to adjust for larger or smaller ears.",
+      "aspect": "design",
+      "severity": 3,
+      "startSec": 59
+    },
+    {
+      "text": "Compatible with both Apple and Android phones, connecting natively on iPhones and offering firmware updates and customization via the Beats app on Android.",
+      "aspect": "software",
+      "severity": 4,
+      "startSec": 106
+    },
+    {
+      "text": "Offers spatial audio and a mode that lets you hear natural sounds from the world around you.",
+      "aspect": "sound",
+      "severity": 4,
+      "startSec": 133
+    },
+    {
+      "text": "Delivers great audio quality and strong noise cancelling for airplanes, the gym, or blocking out household noise.",
+      "aspect": "sound",
+      "severity": 5,
+      "startSec": 143
+    },
+    {
+      "text": "Available in multiple colors with a compact case size and optional protective accessory cases.",
+      "aspect": "design",
+      "severity": 3,
+      "startSec": 203
+    }
+  ],
+  "verdict": {
+    "recommendation": "buy",
+    "score10": null,
+    "audience": "Both Android and Apple smartphone users looking for comfortable, secure-fitting wireless earbuds with strong noise cancellation and all-day battery life."
+  },
+  "segments": [
+    {
+      "startSec": 0,
+      "endSec": 9,
+      "kind": "intro",
+      "description": "Stephanie introduces the Beats wireless earbuds she has been using and unplugs the charging case."
+    },
+    {
+      "startSec": 9,
+      "endSec": 35,
+      "kind": "battery",
+      "description": "She explains the 24-hour total listening time, broken down into 8 hours in the earbuds and 16 additional hours from the charging case."
+    },
+    {
+      "startSec": 35,
+      "endSec": 65,
+      "kind": "design",
+      "description": "She shows an earbud up close, demonstrates the secure push-and-twist fit, praises the pain-free comfort, and mentions the extra ear tip sizes."
+    },
+    {
+      "startSec": 65,
+      "endSec": 93,
+      "kind": "software",
+      "description": "She covers Apple and Android compatibility, noting native AirPods-like pairing on iPhones and the Beats app features on Android."
+    },
+    {
+      "startSec": 93,
+      "endSec": 121,
+      "kind": "sound",
+      "description": "She discusses spatial technology, ambient sound awareness, audio quality, and active noise cancellation."
+    },
+    {
+      "startSec": 121,
+      "endSec": 137,
+      "kind": "verdict",
+      "description": "She highlights color options, the palm-sized case, and optional protective cases before concluding that she loves the earbuds."
+    }
+  ],
+  "transcriptHighlights": [
+    {
+      "quote": "Combined with the charging case, you can get up to 24 hours of complete listening time with this.",
+      "startSec": 11,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "The buds by themselves can hold eight hours of charge, but then let's say those go out completely, you can put them in the case and you'll get an additional 16 hours of listening time.",
+      "startSec": 19,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "I've had other kinds that just at the end of 30 or 40 minutes, it just aches in my ear and I have not experienced that with these.",
+      "startSec": 41,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "You just push them in and you twist them, and they feel really secure, they're not going anywhere.",
+      "startSec": 50,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "If you have an Apple phone, there's no additional app that you need to download or anything. These are going to connect just like your AirPods would.",
+      "startSec": 73,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "If you have an Android like me, you will have to download the Beats app, and then through there you get updates with firmware, you can adjust some settings, you can rename them something.",
+      "startSec": 83,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "Really great audio quality, the noise cancelling is perfect.",
+      "startSec": 109,
+      "speaker": "Stephanie"
+    },
+    {
+      "quote": "Just wanted to show you, these are really cool and I've been loving them.",
+      "startSec": 133,
+      "speaker": "Stephanie"
+    }
+  ],
+  "onScreenText": [],
+  "speakers": [
+    {
+      "label": "Stephanie",
+      "role": "host"
+    }
+  ],
+  "sponsorship": {
+    "sponsored": false,
+    "sponsor": null
+  },
+  "qualityFlags": {
+    "no_speech": false,
+    "music_only": false,
+    "non_english": false,
+    "not_a_review": false,
+    "low_audio": false
+  }
+}

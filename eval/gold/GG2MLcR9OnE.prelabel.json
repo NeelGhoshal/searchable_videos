@@ -1,0 +1,256 @@
+{
+  "title": "Philips 6.2L Air Fryer 6-Month Long-Term Review",
+  "oneLiner": "After six months of regular cooking, the reviewer strongly recommends this Philips Air Fryer for its even RapidAir cooking, solid non-stick interior, and simple knob controls.",
+  "summary": "The host shares a six-month long-term review of the Philips 6.2-liter manual Air Fryer after cooking a wide variety of dishes in it. He praises its solid build quality, noting that while the outer shell is plastic, the interior is metal with a non-stick coating that prevents food from sticking. A standout feature is Philips' RapidAir technology, which circulates hot air underneath and around the basket so food like French fries cooks evenly with a crispy exterior without needing to be flipped. He also highlights the straightforward dual-knob interface for setting temperature and a 1-to-60-minute timer with an audible completion bell. The unit comes in 4.2-liter and 6.2-liter capacities, with the 6.2-liter model easily serving five to six people, as well as an optional touch-control variant that the host avoided due to past experiences with touch panels. As a minor caveat, because the appliance runs at 1700 watts, it requires a larger 16-ampere power socket. Overall, the reviewer highly recommends buying it.",
+  "language": "hi",
+  "durationSec": 111,
+  "contentType": "long_term",
+  "products": [
+    {
+      "name": "6.2L Air Fryer",
+      "brand": "Philips",
+      "category": "air fryer",
+      "modelNumber": "NA130",
+      "isPrimary": true,
+      "priceMentioned": null
+    }
+  ],
+  "topics": [
+    "air fryer",
+    "kitchen appliance",
+    "6-month review",
+    "RapidAir technology",
+    "cooking performance"
+  ],
+  "aspectSentiments": [
+    {
+      "aspect": "design",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "The reviewer says the design is quite solid and notes it comes in 4.2L and 6.2L sizes to fit different family needs.",
+      "startSec": 13
+    },
+    {
+      "aspect": "build_quality",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Solid build quality featuring a plastic outer body paired with a metal interior and a non-stick coating.",
+      "startSec": 13
+    },
+    {
+      "aspect": "performance",
+      "polarity": "positive",
+      "intensity": 5,
+      "evidence": "RapidAir technology circulates air from the bottom and back, cooking items evenly and crisply without flipping.",
+      "startSec": 27
+    },
+    {
+      "aspect": "usability",
+      "polarity": "mixed",
+      "intensity": 3,
+      "evidence": "Very easy to operate with two knobs for temperature and a 1-60 minute timer, and food does not stick, though it requires a larger 16A wall socket due to its 1700W power draw.",
+      "startSec": 21
+    }
+  ],
+  "complaints": [
+    {
+      "text": "Requires a larger 16-ampere power plug/socket to use because of its high 1700-watt power rating.",
+      "aspect": "usability",
+      "severity": 2,
+      "startSec": 81
+    }
+  ],
+  "praises": [
+    {
+      "text": "Solid overall design and build quality with a durable metal interior.",
+      "aspect": "build_quality",
+      "severity": 4,
+      "startSec": 13
+    },
+    {
+      "text": "Non-stick interior coating ensures cooked food does not stick to the basket.",
+      "aspect": "usability",
+      "severity": 4,
+      "startSec": 21
+    },
+    {
+      "text": "RapidAir technology circulates hot air from the bottom so food cooks evenly without needing to be flipped.",
+      "aspect": "performance",
+      "severity": 5,
+      "startSec": 33
+    },
+    {
+      "text": "Produces a very crispy outer layer across many different cooked dishes.",
+      "aspect": "performance",
+      "severity": 4,
+      "startSec": 48
+    },
+    {
+      "text": "Simple and easy operation using two physical knobs for temperature control and a 1-to-60-minute timer with a completion bell.",
+      "aspect": "usability",
+      "severity": 4,
+      "startSec": 52
+    },
+    {
+      "text": "Available in a spacious 6.2-liter capacity sufficient for five to six people, as well as a 4.2-liter option for smaller households.",
+      "aspect": "design",
+      "severity": 3,
+      "startSec": 71
+    }
+  ],
+  "verdict": {
+    "recommendation": "buy",
+    "score10": null,
+    "audience": "Anyone looking for a reliable air fryer; the 6.2-liter model suits families of five to six people while the 4.2-liter version fits smaller households."
+  },
+  "segments": [
+    {
+      "startSec": 0,
+      "endSec": 13,
+      "kind": "intro",
+      "description": "The host introduces the Philips Air Fryer after six months of continuous use and previews his buying verdict."
+    },
+    {
+      "startSec": 13,
+      "endSec": 27,
+      "kind": "design",
+      "description": "Overview of the plastic exterior, metal interior, and non-stick coating on the cooking pan and basket."
+    },
+    {
+      "startSec": 27,
+      "endSec": 52,
+      "kind": "performance",
+      "description": "Explanation of RapidAir technology and how it cooks food evenly and crisply without flipping."
+    },
+    {
+      "startSec": 52,
+      "endSec": 71,
+      "kind": "features",
+      "description": "Demonstration of the dual manual knobs for temperature and the 1-to-60-minute timer with its bell sound."
+    },
+    {
+      "startSec": 71,
+      "endSec": 94,
+      "kind": "features",
+      "description": "Discussion of 6.2L and 4.2L size options, the 16A plug needed for 1700W power, and the alternative touch-control variant."
+    },
+    {
+      "startSec": 94,
+      "endSec": 111,
+      "kind": "verdict",
+      "description": "Final recommendation to buy the air fryer and call to check tagged capacity options and subscribe."
+    }
+  ],
+  "transcriptHighlights": [
+    {
+      "quote": "After using this Philips air fryer continuously for six months, today I am going to tell you the real truth about it.",
+      "startSec": 0,
+      "speaker": "Host"
+    },
+    {
+      "quote": "Its design and build quality are quite solid; the outer layer is plastic, while the inner material is metal.",
+      "startSec": 13,
+      "speaker": "Host"
+    },
+    {
+      "quote": "Whatever you cook in it does not stick because it comes with a non-stick coating.",
+      "startSec": 21,
+      "speaker": "Host"
+    },
+    {
+      "quote": "Inside this you get RapidAir technology, so the air circulates from the bottom and hits from the back—you won't have to flip fries or whatever you put in.",
+      "startSec": 33,
+      "speaker": "Host"
+    },
+    {
+      "quote": "It is very easy to use; you get two knobs here to control the temperature and set the timer from 1 minute to 60 minutes.",
+      "startSec": 52,
+      "speaker": "Host"
+    },
+    {
+      "quote": "To use it, you need a slightly larger 16-ampere plug because it is 1700 watts.",
+      "startSec": 81,
+      "speaker": "Host"
+    },
+    {
+      "quote": "After using this Philips air fryer for a long time, I can definitely recommend it to you.",
+      "startSec": 94,
+      "speaker": "Host"
+    }
+  ],
+  "onScreenText": [
+    {
+      "text": "PHILIPS AIR FRYER",
+      "startSec": 0
+    },
+    {
+      "text": "BUY OR NOT",
+      "startSec": 11
+    },
+    {
+      "text": "RapidAir Technology",
+      "startSec": 14
+    },
+    {
+      "text": "Fry super crunchy",
+      "startSec": 48
+    },
+    {
+      "text": "keep it juicy",
+      "startSec": 50
+    },
+    {
+      "text": "1min 60min",
+      "startSec": 103
+    },
+    {
+      "text": "Comes in 2 sizes 4.2L & 6.2L",
+      "startSec": 71
+    },
+    {
+      "text": "to fit your kitchen and agenda",
+      "startSec": 73
+    },
+    {
+      "text": "6.2 litre",
+      "startSec": 73
+    },
+    {
+      "text": "4.2 litre",
+      "startSec": 75
+    },
+    {
+      "text": "1700W",
+      "startSec": 84
+    },
+    {
+      "text": "I can reheat the meals without loosing the freshness.",
+      "startSec": 87
+    },
+    {
+      "text": "PHILIPS NA 130 6.2 L Air Fryer ₹7,599",
+      "startSec": 99
+    },
+    {
+      "text": "Subscribe",
+      "startSec": 108
+    }
+  ],
+  "speakers": [
+    {
+      "label": "Host",
+      "role": "host"
+    }
+  ],
+  "sponsorship": {
+    "sponsored": false,
+    "sponsor": null
+  },
+  "qualityFlags": {
+    "no_speech": false,
+    "music_only": false,
+    "non_english": true,
+    "not_a_review": false,
+    "low_audio": false
+  }
+}

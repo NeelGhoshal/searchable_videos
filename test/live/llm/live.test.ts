@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../../../src/config.js';
 import { createLlmContext, generate } from '../../../src/llm/generate.js';
-import { InMemoryLedger } from '../../../src/llm/ledger.js';
+import { openLiveLedger } from '../ledger.js';
 
 // Real network call. Runs only when LIVE=1 (pnpm test:live sets it).
 describe.skipIf(process.env.LIVE !== '1')('live Gemini smoke', () => {
@@ -12,8 +12,9 @@ describe.skipIf(process.env.LIVE !== '1')('live Gemini smoke', () => {
       // no .env: rely on the process environment
     }
     const env = config();
-    const ledger = new InMemoryLedger();
-    const ctx = createLlmContext(env, ledger);
+    const recorded = await openLiveLedger();
+    const ctx = createLlmContext(env, recorded.ledger);
+    const ledger = recorded.memory;
     const res = await generate(
       ctx,
       {
@@ -29,5 +30,6 @@ describe.skipIf(process.env.LIVE !== '1')('live Gemini smoke', () => {
     expect(res.costUsd).toBeGreaterThan(0);
     expect(ledger.rows).toHaveLength(1);
     expect(ledger.rows[0]?.call).toMatchObject({ purpose: 'smoke', status: 'ok' });
+    await recorded.close();
   });
 });

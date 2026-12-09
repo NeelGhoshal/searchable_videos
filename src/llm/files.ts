@@ -58,7 +58,7 @@ export interface UploadedFile {
   name: string;
   uri: string;
   mimeType: string;
-  /** The service's `expirationTime`; `uploadedAt + 48h` when it is not reported. */
+  /** The service's `expirationTime`; `uploadStart + 48h` when it is not reported. */
   expiresAt: Date;
 }
 
@@ -140,11 +140,12 @@ export async function uploadAndWaitActive(
   }
 
   const mimeType = file.mimeType ?? req.mimeType;
-  const expiresAt = file.expiresAt ?? new Date(clock() + FILES_TTL_MS);
+  // The 48h clock starts when the upload starts, not when the file turns ACTIVE.
+  const expiresAt = file.expiresAt ?? new Date(started + FILES_TTL_MS);
   ctx.logger.info(
     {
       subjectRef: opts.subjectRef,
-      name: file.name,
+      fileName: file.name,
       attempts,
       latencyMs: clock() - started,
       expiresAt: expiresAt.toISOString(),

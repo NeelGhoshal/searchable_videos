@@ -1,0 +1,346 @@
+{
+  "title": "Mobapad Chitu 2 Pro HD Review & Comparison vs Nintendo Switch 2 Pro Controller",
+  "oneLiner": "A Spanish review comparing the Mobapad Chitu 2 Pro HD against the official Nintendo Switch 2 Pro Controller, recommending it as a feature-packed budget alternative.",
+  "summary": "The host reviews the Mobapad Chitu 2 Pro HD wireless controller after several weeks of testing, comparing it directly to the official Nintendo Switch 2 Pro Controller. On the positive side, it offers drift-resistant TMR joysticks, HD rumble, gyroscope, Amiibo NFC support, an interchangeable D-pad, multi-platform connectivity (Switch, PC, Android, iOS), and the ability to wake the Switch 2 wirelessly—all at a much lower price than Nintendo's official pad. Its companion mobile app also enables deep customization of dead zones, curves, macros, and button mapping. Drawbacks include the lack of a 3.5mm headphone jack and dedicated C button, back buttons that cannot be remapped directly through the Switch 2 system menu, a fingerprint-prone gray shell, louder clicky buttons, and an unpolished app available only in English and Chinese. Giving it 4.3 out of 5 stars, the reviewer recommends it as a great economical alternative.",
+  "language": "es",
+  "durationSec": 180,
+  "contentType": "review",
+  "products": [
+    {
+      "name": "Chitu 2 Pro HD",
+      "brand": "Mobapad",
+      "category": "game controller",
+      "modelNumber": "Pro2-HD",
+      "isPrimary": true,
+      "priceMentioned": null
+    },
+    {
+      "name": "Switch 2 Pro Controller",
+      "brand": "Nintendo",
+      "category": "game controller",
+      "modelNumber": null,
+      "isPrimary": false,
+      "priceMentioned": null
+    }
+  ],
+  "topics": [
+    "Nintendo Switch 2 accessories",
+    "wireless game controllers",
+    "TMR joysticks",
+    "controller comparison",
+    "button sound test",
+    "mobile companion app"
+  ],
+  "aspectSentiments": [
+    {
+      "aspect": "value",
+      "polarity": "positive",
+      "intensity": 5,
+      "evidence": "Praised as a much more economical alternative to the very expensive official Switch 2 Pro Controller while matching or exceeding many of its features.",
+      "startSec": 1
+    },
+    {
+      "aspect": "design",
+      "polarity": "mixed",
+      "intensity": 3,
+      "evidence": "Includes a swappable D-pad and multiple color options, but lacks a 3.5mm audio jack and C button, and the gray finish is a fingerprint magnet.",
+      "startSec": 27
+    },
+    {
+      "aspect": "usability",
+      "polarity": "mixed",
+      "intensity": 4,
+      "evidence": "Can wake the Switch 2 wirelessly, scans Amiibo via NFC, and switches easily between platforms, though GL/GR buttons cannot be mapped via the Switch 2 quick menu.",
+      "startSec": 35
+    },
+    {
+      "aspect": "durability",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Uses TMR joysticks that make stick drift almost impossible.",
+      "startSec": 52
+    },
+    {
+      "aspect": "performance",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Features HD vibration very similar to the official Switch 2 Pro Controller alongside an accurate gyroscope.",
+      "startSec": 56
+    },
+    {
+      "aspect": "software",
+      "polarity": "mixed",
+      "intensity": 4,
+      "evidence": "The iOS/Android app offers extensive customization for sticks, macros, and autofire, but still needs polish and is only in Chinese and English.",
+      "startSec": 71
+    },
+    {
+      "aspect": "build_quality",
+      "polarity": "positive",
+      "intensity": 4,
+      "evidence": "Feels very good in the hands during gameplay.",
+      "startSec": 119
+    },
+    {
+      "aspect": "sound",
+      "polarity": "negative",
+      "intensity": 2,
+      "evidence": "Its clicky buttons are noticeably louder than the official Nintendo Switch 2 Pro Controller, which may bother some players.",
+      "startSec": 140
+    }
+  ],
+  "complaints": [
+    {
+      "text": "Lacks the 3.5mm headphone audio jack found on the official Switch 2 Pro Controller.",
+      "aspect": "design",
+      "severity": 3,
+      "startSec": 27
+    },
+    {
+      "text": "Does not have a dedicated C button for GameChat, requiring navigation through the Home menu instead.",
+      "aspect": "design",
+      "severity": 2,
+      "startSec": 30
+    },
+    {
+      "text": "The rear GL and GR buttons cannot be configured directly from the Switch 2 system Home menu like on the official controller.",
+      "aspect": "usability",
+      "severity": 2,
+      "startSec": 35
+    },
+    {
+      "text": "The gray translucent shell is unappealing to the reviewer and acts as a magnet for fingerprints.",
+      "aspect": "design",
+      "severity": 2,
+      "startSec": 124
+    },
+    {
+      "text": "The mobile companion app clearly still needs development work and is only available in Chinese and English.",
+      "aspect": "software",
+      "severity": 3,
+      "startSec": 134
+    },
+    {
+      "text": "The clicky buttons are louder than those on the official Switch 2 Pro Controller, which not all users will like.",
+      "aspect": "sound",
+      "severity": 2,
+      "startSec": 140
+    }
+  ],
+  "praises": [
+    {
+      "text": "Uses TMR joysticks that are virtually immune to stick drift.",
+      "aspect": "durability",
+      "severity": 5,
+      "startSec": 52
+    },
+    {
+      "text": "Delivers HD vibration very similar to the official Nintendo Switch 2 Pro Controller.",
+      "aspect": "performance",
+      "severity": 4,
+      "startSec": 56
+    },
+    {
+      "text": "Includes a gyroscope and NFC sensor for scanning Amiibo figures.",
+      "aspect": "usability",
+      "severity": 4,
+      "startSec": 60
+    },
+    {
+      "text": "Comes with a multidirectional D-pad that is easily replaceable with a bundled traditional cross D-pad.",
+      "aspect": "design",
+      "severity": 4,
+      "startSec": 65
+    },
+    {
+      "text": "Android and iOS app provides deep customization including dead zones, stick curves, independent autofire speeds, button remapping, macros, and profile sharing.",
+      "aspect": "software",
+      "severity": 5,
+      "startSec": 71
+    },
+    {
+      "text": "Rear mode switch allows easy connection across Android, iOS, PC, and Switch, alongside pins for an optional charging dock.",
+      "aspect": "usability",
+      "severity": 4,
+      "startSec": 96
+    },
+    {
+      "text": "Capable of waking and turning on the Nintendo Switch 2 console wirelessly, unlike older Switch 1 controllers and many third-party pads.",
+      "aspect": "usability",
+      "severity": 5,
+      "startSec": 106
+    },
+    {
+      "text": "Provides a very comfortable, high-quality feel in the hands.",
+      "aspect": "build_quality",
+      "severity": 4,
+      "startSec": 119
+    },
+    {
+      "text": "Much more affordable than the official Switch 2 Pro Controller.",
+      "aspect": "value",
+      "severity": 5,
+      "startSec": 168
+    }
+  ],
+  "verdict": {
+    "recommendation": "buy_with_caveats",
+    "score10": 8.6,
+    "audience": "Nintendo Switch 2 players who want a pro-style wireless controller that wakes the console and offers drift-free sticks without paying the high price of the official Nintendo controller."
+  },
+  "segments": [
+    {
+      "startSec": 0,
+      "endSec": 16,
+      "kind": "intro",
+      "description": "Introduces the Mobapad Chitu 2 Pro HD as an affordable alternative to the expensive official Nintendo Switch 2 Pro Controller."
+    },
+    {
+      "startSec": 16,
+      "endSec": 23,
+      "kind": "sponsor",
+      "description": "Mentions the link in the description to the official store and shares a 10% discount code (NextN)."
+    },
+    {
+      "startSec": 23,
+      "endSec": 47,
+      "kind": "comparison",
+      "description": "Highlights features missing compared to the official Switch 2 controller: no 3.5mm jack, no C button, and different GL/GR button setup."
+    },
+    {
+      "startSec": 47,
+      "endSec": 71,
+      "kind": "features",
+      "description": "Covers hardware strengths including TMR sticks, HD rumble, gyroscope, NFC Amiibo support, and swappable D-pads."
+    },
+    {
+      "startSec": 71,
+      "endSec": 92,
+      "kind": "software",
+      "description": "Demonstrates the iOS and Android app for customizing stick curves, dead zones, autofire, macros, and button mapping."
+    },
+    {
+      "startSec": 92,
+      "endSec": 119,
+      "kind": "features",
+      "description": "Shows color options, optional charging dock pins, multi-platform switch, and the ability to wake the Switch 2 wirelessly."
+    },
+    {
+      "startSec": 119,
+      "endSec": 145,
+      "kind": "design",
+      "description": "Praises hand feel before listing drawbacks: fingerprint-prone gray shell, unpolished English/Chinese-only app, and clicky button noise."
+    },
+    {
+      "startSec": 145,
+      "endSec": 162,
+      "kind": "sound",
+      "description": "Performs a side-by-side microphone sound test comparing button clicks on the Mobapad versus the official Switch 2 Pro Controller."
+    },
+    {
+      "startSec": 162,
+      "endSec": 180,
+      "kind": "verdict",
+      "description": "Concludes that while the official pad remains the best overall, the Mobapad is a great budget alternative, awarding it 4.3 out of 5 stars."
+    }
+  ],
+  "transcriptHighlights": [
+    {
+      "quote": "In my hands I have the Mobapad Chitu 2 Pro HD, a controller I have been using for several weeks and it has left a very good impression.",
+      "startSec": 7,
+      "speaker": "Host"
+    },
+    {
+      "quote": "With the discount code NextN it will come out 10% cheaper for you.",
+      "startSec": 19,
+      "speaker": "Host"
+    },
+    {
+      "quote": "For example, the Mobapad controller does not have the 3.5mm audio jack output, nor does it have the C button.",
+      "startSec": 26,
+      "speaker": "Host"
+    },
+    {
+      "quote": "It uses TMR joysticks—yes, the kind where it is almost impossible for them to get drift.",
+      "startSec": 52,
+      "speaker": "Host"
+    },
+    {
+      "quote": "From Android or iOS you can download an app that has insane customization options.",
+      "startSec": 71,
+      "speaker": "Host"
+    },
+    {
+      "quote": "With the Mobapad controller you can turn on the console wirelessly.",
+      "startSec": 108,
+      "speaker": "Host"
+    },
+    {
+      "quote": "This gray color, I wish it were another color; besides, it is a magnet for fingerprints.",
+      "startSec": 125,
+      "speaker": "Host"
+    },
+    {
+      "quote": "The mobile app, I must say I liked it quite a bit, but you can tell it still has work to be done, and besides it is only in Chinese and English.",
+      "startSec": 132,
+      "speaker": "Host"
+    },
+    {
+      "quote": "The Mobapad Chitu 2 is certainly a great alternative and much more economical.",
+      "startSec": 167,
+      "speaker": "Host"
+    },
+    {
+      "quote": "Our final score for this controller is 4.3 stars out of 5.",
+      "startSec": 175,
+      "speaker": "Host"
+    }
+  ],
+  "onScreenText": [
+    {
+      "text": "DISCOUNT CODE: NextN",
+      "startSec": 20
+    },
+    {
+      "text": "MOBAPAD Pro2-HD Configuration manager",
+      "startSec": 71
+    },
+    {
+      "text": "Add new configuration: Joystick, Remap, Turbo, Vibration, Light, Other",
+      "startSec": 77
+    },
+    {
+      "text": "Button remap",
+      "startSec": 85
+    },
+    {
+      "text": "CHITU 2 & Charging Dock Bundle",
+      "startSec": 94
+    },
+    {
+      "text": "THE DOCK IS SOLD SEPARATELY",
+      "startSec": 95
+    },
+    {
+      "text": "A HEAVYWEIGHT ALTERNATIVE - PROS / CONS - 4.3",
+      "startSec": 171
+    }
+  ],
+  "speakers": [
+    {
+      "label": "Host",
+      "role": "host"
+    }
+  ],
+  "sponsorship": {
+    "sponsored": true,
+    "sponsor": "Mobapad"
+  },
+  "qualityFlags": {
+    "no_speech": false,
+    "music_only": false,
+    "non_english": true,
+    "not_a_review": false,
+    "low_audio": false
+  }
+}

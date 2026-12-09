@@ -11,6 +11,18 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
 
 export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
 
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
 export type Numeric = ColumnType<string, number | string, number | string>;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
@@ -51,6 +63,47 @@ export interface Tenants {
   slug: string;
 }
 
+export interface VideoAspects {
+  aspect: string;
+  complaint_count: Generated<number>;
+  description_id: string;
+  intensity: number;
+  polarity: string;
+  praise_count: Generated<number>;
+  start_sec: number;
+  tenant_id: string;
+  video_id: string;
+}
+
+export interface VideoDescriptions {
+  brand: string | null;
+  cache_key: string;
+  category: string | null;
+  check_errors: Generated<Json>;
+  content_sha256: string;
+  content_type: string | null;
+  cost_usd: Numeric;
+  created_at: Generated<Timestamp>;
+  description: Json | null;
+  first_checks_passed: boolean | null;
+  first_schema_valid: boolean;
+  id: Generated<string>;
+  is_current: Generated<boolean>;
+  latency_ms: number;
+  model: string;
+  model_version: string | null;
+  prompt_version: string;
+  raw_output: string | null;
+  recommendation: string | null;
+  repair_attempted: boolean;
+  schema_version: string;
+  sponsored: boolean | null;
+  status: string;
+  tenant_id: string;
+  valid: Generated<boolean | null>;
+  video_id: string;
+}
+
 export interface Videos {
   bytes: Int8;
   content_sha256: string;
@@ -73,5 +126,7 @@ export interface Videos {
 export interface DB {
   llm_calls: LlmCalls;
   tenants: Tenants;
+  video_aspects: VideoAspects;
+  video_descriptions: VideoDescriptions;
   videos: Videos;
 }

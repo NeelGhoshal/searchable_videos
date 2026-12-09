@@ -7,6 +7,7 @@
 import { resolve } from 'node:path';
 import { Command } from 'commander';
 import { config } from '../config.js';
+import { MVP_TENANT_ID, closeDatabase, createPgVideoStore } from '../db/index.js';
 import { FfprobeProber } from '../ingest/probe.js';
 import { YtDlpDownloader } from '../ingest/download.js';
 import { loadManifest, toIngestRow } from '../ingest/manifest.js';
@@ -14,33 +15,6 @@ import { formatSummary, ingestAll } from '../ingest/orchestrator.js';
 import { GeminiFilesUploader } from '../ingest/upload.js';
 import { createFilesContext } from '../llm/files.js';
 import { redactSecrets } from '../llm/logger.js';
-import type { VideoStore } from '../schemas/video.js';
-
-interface DbHandle {
-  store: VideoStore;
-  tenantId: string;
-  close: () => Promise<void>;
-}
-
-/** Dynamic on purpose: the CLI file must typecheck before src/db exports the video store. */
-async function openDb(): Promise<DbHandle> {
-  const specifier = '../db/index.js';
-  const mod = (await import(specifier)) as {
-    createPgVideoStore?: () => VideoStore;
-    MVP_TENANT_ID?: string;
-    closeDatabase?: () => Promise<void>;
-  };
-  if (typeof mod.createPgVideoStore !== 'function' || typeof mod.MVP_TENANT_ID !== 'string') {
-    throw new Error('src/db must export createPgVideoStore and MVP_TENANT_ID (P1 T1)');
-  }
-  return {
-    store: mod.createPgVideoStore(),
-    tenantId: mod.MVP_TENANT_ID,
-    close: async () => {
-      await mod.closeDatabase?.();
-    },
-  };
-}
 
 async function main(): Promise<number> {
   const program = new Command()
@@ -59,15 +33,15 @@ async function main(): Promise<number> {
     controller.abort(new Error('interrupted'));
   });
 
-  const db = await openDb();
+  const store = createPgVideoStore();
   try {
     const videosDir = resolve(opts.videosDir);
     const summary = await ingestAll(rows, {
-      store: db.store,
+      store,
       downloader: new YtDlpDownloader({ videosDir }),
       prober: new FfprobeProber(),
       uploader: new GeminiFilesUploader(createFilesContext(env)),
-      tenantId: db.tenantId,
+      tenantId: MVP_TENANT_ID,
       videosDir,
       signal: controller.signal,
       warn: (m) => {
@@ -81,7 +55,7 @@ async function main(): Promise<number> {
     console.log(formatSummary(summary));
     return summary.failed > 0 ? 1 : 0;
   } finally {
-    await db.close();
+    await closeDatabase();
   }
 }
 

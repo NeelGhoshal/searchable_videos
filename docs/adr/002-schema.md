@@ -2,8 +2,9 @@
 
 - **Status:** Accepted (2026-12-09).
   - Decisions B to E apply from P0.
-  - Decision A is frozen when P2 starts.
+  - Decision A was amended and frozen at P2 T0 (2026-12-09). The amendment adds the semantic checks S1–S6 (S6 is new), the nullable fields, the language rule, bounds and the Gemini JSON Schema subset.
   - Decision C was amended on 2026-12-09 to describe the initdb bootstrap that shipped.
+  - Decision A was amended again at P2 T5 (2026-12-09): Gemini receives a **served schema**, which is the contract minus `minItems`/`maxItems`. See "Amendment to Decision A" below.
 - **Deciders:** architect
 
 ## Context
@@ -35,10 +36,45 @@ The fields are as in §5.1, with these clarifications:
   - `.nullable()`, never `.optional()`.
   - No `z.union`, discriminated unions or recursion.
   - All objects are closed.
-- **JSON Schema conversion:** `z.toJSONSchema(schema, {target: 'draft-2020-12'})` produces `responseJsonSchema`.
-  - Nullables come out as `anyOf [T, null]`. A LIVE test in P2 confirms that Gemini accepts this.
-  - If Gemini rejects it, switch to `target: 'openapi-3.0'` with `responseSchema`. That switch changes no fields, so the version stays the same.
-- **Versioning:** any field change bumps `schemaVersion`, which also invalidates the describe cache.
+  - **Only JSON-Schema-expressible constraints** (enum, min/max, `minLength`/`maxLength`, `maxItems`). No zod-only refinements, so "schema-valid" means valid against exactly what Gemini was given. Every cross-field rule is a semantic check. (**Amended at P2 T5:** "schema-valid" now means valid against the full zod contract; see the served-schema amendment below.)
+  - Every integer has explicit bounds (timestamps 0–86,400). Otherwise zod emits ±2^53.
+- **Nullable fields (amended at P2 T0):** only `products[].brand`, `products[].modelNumber`, `products[].priceMentioned`, `verdict.score10`, `sponsorship.sponsor` and `transcriptHighlights[].speaker`. Every `startSec` is a non-null integer.
+- **Language (amended at P2 T0):** all free text is in English, translated when needed. `language` is the primary spoken language as BCP-47, and `qualityFlags.non_english` is set when it is not English.
+- **Semantic checks (amended at P2 T0).** They are pure, frozen with the contract as `semanticChecks(d, durationSec)`, and shared by describe and gold validation. That way the implementer that is graded on them cannot redefine them, and the gold files pass the same rules.
+  - S1: `durationSec` equals the probed value (`ceil(duration_ms / 1000)`, which overwrites the model's), and every timestamp is ≤ it.
+  - S2: segments are ordered, each has `startSec < endSec`, and they do not overlap.
+  - S3: a non-empty `products` has exactly one `isPrimary`.
+  - S4: an empty `products` requires `qualityFlags.not_a_review`.
+  - S5: every complaint's aspect is in `aspectSentiments` as negative or mixed.
+  - S6 (**new**): the `aspectSentiments` aspects are unique, because the `video_aspects` PK is `(video_id, aspect)`.
+  - Errors are `CheckError{code: schema|S1..S6, path, message}` and are stored in `video_descriptions.check_errors`.
+- **JSON Schema conversion:** `videoDescriptionJsonSchema()` is `z.toJSONSchema(schema, {target: 'draft-2020-12'})` without the root `$schema` annotation. It produces `responseJsonSchema`.
+  - Nullables come out as `anyOf [T, {type: null}]`. Zod compacts a constraint-free nullable to a `type` array, which Gemini documents; v1 has none.
+  - The function asserts a keyword allowlist: `type`, `description`, `properties`, `required`, `additionalProperties: false`, `items`, `enum`, `minimum`, `maximum`, `minItems`, `maxItems`, `minLength`, `maxLength`, and `anyOf` only in the nullable form. A `$ref`, `$defs`, `pattern`, `format` or `allOf` fails `pnpm check`.
+  - Gemini strips `minLength`/`maxLength` without enforcing them (structured-output docs, read 2026-12-09). Zod enforces them after the call, so an over-long `summary` counts as not schema-valid on the first try. The field descriptions state the limits for the model.
+  - A LIVE test in P2 confirms that Gemini accepts the schema. If Gemini rejects it, switch to `target: 'openapi-3.0'` with `responseSchema`. That switch changes no fields and no validation, so the version stays the same. (**Superseded at P2 T5** by the served-schema amendment below.)
+- **Versioning:** any change to the emitted JSON Schema bumps `schemaVersion`, field descriptions included, because they steer the model. That also invalidates the describe cache.
+
+## Amendment to Decision A (P2 T5, 2026-12-09): the served schema
+
+- **Evidence.** The P2 live test sent the contract schema (`videoDescriptionJsonSchema()`) as `responseJsonSchema`. `gemini-4-neon`, `gemini-4-carbon` and `gemini-3-flash-preview` all rejected it with `400 INVALID_ARGUMENT: too many states for serving`. Probing showed that removing only `minItems`/`maxItems` is enough: all 3 models accept that schema (live schema test 3/3).
+- **Decision (approved by the architect).** Gemini receives `servingSchema(videoDescriptionJsonSchema())` from `src/llm/servingSchema.ts`, with `SERVING_LEVEL = 1`. That is the contract minus `minItems` and `maxItems`, and nothing else. Types, enums, `required`, nullability, `minimum`/`maximum`, `minLength`/`maxLength` and every description are kept.
+  - **The contract is unchanged.** That covers zod, `videoDescriptionJsonSchema()`, its keyword allowlist and `schemaVersion '1'`. Zod validates every output against the full contract.
+  - Every prompt that uses the schema (`describe.vN`, `gold.vN`) states all the list caps in a "Size limits" section.
+- **What "schema-valid on first try" now measures.** It means the first output satisfies the full zod contract.
+  - Gemini constrains types, enums, required fields, nullability and numeric bounds.
+  - List caps and string lengths depend on the model following the prompt, and zod catches a miss.
+  - This replaces "valid against exactly what Gemini was given". The model now carries more of the load, so the threshold stays at ≥ 98% (30/30).
+- **Versioning.** The served schema belongs to the request recipe, not to the stored contract.
+  - `schemaVersion` still versions the contract: any change to `videoDescriptionJsonSchema()`, descriptions included.
+  - A change to `SERVING_LEVEL` or `SERVING_STRIPS` needs architect approval. It also bumps the prompt version of every caller (`describe.vN`, `gold.vN`), so that the cache key changes. The unit test pins level 1 and the exact strip.
+  - The same rule covers the rest of the recipe outside the prompt file: `variableText`, `repairText`, the thinking level, `maxOutputTokens` and the media-resolution rule.
+  - No stored row is affected. Level 0 never produced an output, so every v1 description so far was generated with level 1.
+- **Why not the planned fallback** (`target: 'openapi-3.0'` with `responseSchema`):
+  - The error is about the size of the decoding automaton, not about unsupported keywords. The same caps would compile to the same states.
+  - `servingSchema` keeps one schema format and adds one pure, tested transform.
+  - The fallback was not probed. If level 1 is ever rejected, probe `openapi-3.0` before raising the level.
+- **Rejected: a per-request `maximum: durationSec` on timestamps.** The decoder would clamp the model's timestamps. That hides exactly the error S1 measures, as post-parse clamping would. It would also put per-video data into the stable prefix, ahead of the video.
 
 ## Decision B: migration plan (append-only, forward-only, no down sections)
 

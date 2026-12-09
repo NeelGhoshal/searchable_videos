@@ -32,5 +32,7 @@ const invokedDirectly =
 
 if (invokedDirectly) {
   const names = await runMigrations(requireEnv(config(), 'DATABASE_URL_OWNER'), console.log);
-  console.log(names.length === 0 ? 'migrate: up to date (no-op)' : `migrate: applied ${names.join(', ')}`);
+  console.log(
+    names.length === 0 ? 'migrate: up to date (no-op)' : `migrate: applied ${names.join(', ')}`,
+  );
 }

@@ -27,7 +27,10 @@ export const EnvSchema = z
 
     // Model pins: verified in P0 by the smoke call (CLAUDE.md §2).
     MODEL_DESCRIBE: z.preprocess(emptyToUndef, z.string().default('gemini-4-neon')),
-    MODEL_DESCRIBE_FALLBACK: z.preprocess(emptyToUndef, z.string().default('gemini-3-flash-preview')),
+    MODEL_DESCRIBE_FALLBACK: z.preprocess(
+      emptyToUndef,
+      z.string().default('gemini-3-flash-preview'),
+    ),
     MODEL_AGENT: z.preprocess(emptyToUndef, z.string().default('gemini-4-neon')),
     MODEL_JUDGE: z.preprocess(emptyToUndef, z.string().default('gemini-4-neon')),
     MODEL_GOLD: z.preprocess(emptyToUndef, z.string().default('gemini-4-carbon')),
@@ -45,7 +48,8 @@ export const EnvSchema = z
   .superRefine((env, ctx) => {
     if (env.GOOGLE_GENAI_USE_VERTEXAI) {
       for (const key of ['GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION'] as const) {
-        if (!env[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'required for Vertex' });
+        if (!env[key])
+          ctx.addIssue({ code: 'custom', path: [key], message: 'required for Vertex' });
       }
     }
   });

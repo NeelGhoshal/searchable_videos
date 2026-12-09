@@ -9,6 +9,8 @@ import {
 } from '../../../src/llm/files.js';
 import type { FilesClient, LlmFile, UploadFileRequest } from '../../../src/llm/types.js';
 import { parseEnv } from '../../../src/config.js';
+import { Writable } from 'node:stream';
+import { createLogger } from '../../../src/llm/logger.js';
 import { httpError, silentLogger } from './helpers.js';
 
 const REQ: UploadFileRequest = { path: '/x/y.mp4', mimeType: 'video/mp4', displayName: 'k' };
@@ -138,6 +140,40 @@ describe('uploadAndWaitActive', () => {
     const { client } = fakeFiles([file({ expiresAt: null })]);
     const out = await uploadAndWaitActive(ctxFor(client, { now: () => 1_000_000 }), REQ);
     expect(out.expiresAt.getTime()).toBe(1_000_000 + FILES_TTL_MS);
+  });
+
+  it('starts the fallback 48h clock at the upload start, not at ACTIVE (P1 L2)', async () => {
+    let t = 1_000_000;
+    const { client } = fakeFiles(
+      [file({ state: 'PROCESSING', expiresAt: null })],
+      [file({ state: 'PROCESSING', expiresAt: null }), file({ expiresAt: null })],
+    );
+    const ctx = ctxFor(client, {
+      now: () => t,
+      sleep: (ms) => {
+        t += ms; // processing takes a while
+        return Promise.resolve();
+      },
+      pollIntervalMs: 60_000,
+    });
+    const out = await uploadAndWaitActive(ctx, REQ);
+    expect(t).toBeGreaterThan(1_000_000);
+    expect(out.expiresAt.getTime()).toBe(1_000_000 + FILES_TTL_MS);
+  });
+
+  it('logs the file name as fileName so it does not shadow the logger name (P1 L3)', async () => {
+    const lines: string[] = [];
+    const sink = new Writable({
+      write(chunk: Buffer, _enc, cb) {
+        lines.push(chunk.toString());
+        cb();
+      },
+    });
+    const { client } = fakeFiles([file()]);
+    await uploadAndWaitActive(ctxFor(client, { logger: createLogger('info', sink) }), REQ);
+    const entry = JSON.parse(lines.join('')) as Record<string, unknown>;
+    expect(entry.name).toBe('llm');
+    expect(entry.fileName).toBe('files/abc');
   });
 });
 

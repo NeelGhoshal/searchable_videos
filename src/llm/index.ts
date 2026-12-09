@@ -1,4 +1,5 @@
 export * from './budget.js';
+export * from './cacheHit.js';
 export { FilesApiUnavailableError, createGeminiClient, createGeminiFilesClient } from './client.js';
 export * from './files.js';
 export * from './generate.js';
@@ -7,4 +8,5 @@ export * from './models.js';
 export { createLogger, redactSecrets } from './logger.js';
 export * from './pricing.js';
 export * from './retry.js';
+export * from './servingSchema.js';
 export * from './types.js';

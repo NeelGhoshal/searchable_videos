@@ -1,3 +1,4 @@
+import { extname } from 'node:path';
 import { execa } from 'execa';
 
 export interface ProbeResult {
@@ -25,11 +26,31 @@ export function mimeForExt(ext: string): string {
   return mime;
 }
 
+/**
+ * The one place that decides the on-disk extension (P1 L4). `.m4v` is an mp4
+ * container, and `mimeForExt('m4v')` is `video/mp4`, so `extForMime` can only
+ * ever return `mp4` for it. Download must therefore store the file under the
+ * canonical extension, or the next run would look for `<sha>.mp4` and
+ * re-download forever.
+ */
+export function canonicalExt(ext: string): string {
+  const lower = ext.toLowerCase().replace(/^\./, '');
+  mimeForExt(lower); // throws on an unsupported extension
+  return lower === 'm4v' ? 'mp4' : lower;
+}
+
+/** The canonical extension of a file path. */
+export function canonicalExtOfPath(path: string): string {
+  const ext = extname(path);
+  if (ext === '') throw new Error(`File has no extension: ${path}`);
+  return canonicalExt(ext);
+}
+
 /** Inverse of mimeForExt, for locating the local file of a stored row. */
 export function extForMime(mimeType: string): string {
   const hit = Object.entries(MIME_BY_EXT).find(([, m]) => m === mimeType);
   if (!hit) throw new Error(`Unsupported video MIME type ${mimeType}`);
-  return hit[0] === 'm4v' ? 'mp4' : hit[0];
+  return canonicalExt(hit[0]);
 }
 
 interface FfprobeJson {
@@ -65,6 +86,6 @@ export class FfprobeProber implements Prober {
       ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path],
       { stdin: 'ignore', ...(signal ? { cancelSignal: signal } : {}), timeout: 60_000 },
     );
-    return parseFfprobe(stdout, path.slice(path.lastIndexOf('.') + 1));
+    return parseFfprobe(stdout, canonicalExtOfPath(path));
   }
 }
