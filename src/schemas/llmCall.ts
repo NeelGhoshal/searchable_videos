@@ -70,7 +70,7 @@ export const LlmCallInsert = z
     error: z.string().max(2000).nullable(),
   })
   .refine((c) => !c.cacheHit || (c.attempts === 0 && c.costUsd === 0), {
-    message: 'cache hits must have attempts = 0 and costUsd = 0',
+    error: 'cache hits must have attempts = 0 and costUsd = 0',
   });
 export type LlmCallInsert = z.infer<typeof LlmCallInsert>;
 

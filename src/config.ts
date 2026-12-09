@@ -26,20 +26,21 @@ export const EnvSchema = z
     GOOGLE_CLOUD_LOCATION: optStr(),
 
     // Model pins: verified in P0 by the smoke call (CLAUDE.md §2).
-    MODEL_DESCRIBE: z.preprocess(emptyToUndef, z.string().default('gemini-3-flash')),
-    MODEL_DESCRIBE_FALLBACK: z.preprocess(emptyToUndef, z.string().default('gemini-2.5-flash')),
-    MODEL_AGENT: z.preprocess(emptyToUndef, z.string().default('gemini-3-flash')),
-    MODEL_JUDGE: z.preprocess(emptyToUndef, z.string().default('gemini-3-pro')),
-    MODEL_REWRITE: z.preprocess(emptyToUndef, z.string().default('gemini-3-flash-lite')),
+    MODEL_DESCRIBE: z.preprocess(emptyToUndef, z.string().default('gemini-4-neon')),
+    MODEL_DESCRIBE_FALLBACK: z.preprocess(emptyToUndef, z.string().default('gemini-3-flash-preview')),
+    MODEL_AGENT: z.preprocess(emptyToUndef, z.string().default('gemini-4-neon')),
+    MODEL_JUDGE: z.preprocess(emptyToUndef, z.string().default('gemini-4-neon')),
+    MODEL_GOLD: z.preprocess(emptyToUndef, z.string().default('gemini-4-carbon')),
+    MODEL_REWRITE: z.preprocess(emptyToUndef, z.string().default('gemini-3.1-flash-lite')),
     MODEL_EMBED: z.preprocess(emptyToUndef, z.string().default('gemini-embedding-001')),
     EMBED_DIMS: z.preprocess(emptyToUndef, z.coerce.number().int().positive().default(768)),
 
     DATABASE_URL: optStr(),
     DATABASE_URL_OWNER: optStr(),
 
-    BUDGET_RUN_USD: usd(2),
-    BUDGET_DAILY_USD: usd(5),
-    QUERY_HARD_CAP_USD: usd(0.03),
+    BUDGET_RUN_USD: usd(8),
+    BUDGET_DAILY_USD: usd(20),
+    QUERY_HARD_CAP_USD: usd(0.12),
   })
   .superRefine((env, ctx) => {
     if (env.GOOGLE_GENAI_USE_VERTEXAI) {

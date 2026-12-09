@@ -17,7 +17,10 @@
     "test:int": "vitest run --project int",
     "test:live": "cross-env LIVE=1 vitest run --project live",
     "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:migrate": "node --env-file=.env --import tsx src/db/migrate.ts",
+    "smoke": "node --env-file=.env --import tsx src/cli/smoke.ts",
+    "db:codegen":"kysely-codegen --env-file .env --dialect postgres --url \"env(DATABASE_URL_OWNER)\" --out-file src/db/types.ts --exclude-pattern pgmigrations"
   },
   "dependencies": {
     "@google/genai": "^3.8.0",

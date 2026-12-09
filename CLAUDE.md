@@ -4,9 +4,9 @@ This project makes a library of short videos searchable in natural language. Gem
 
 The first target (MVP) is 25–30 public product-review videos and 60 labelled queries. It should answer questions like "which videos complain about price?" with timestamped citations.
 
-> **Status:** greenfield. Phase 0 has not started. Update the **Current phase** line below whenever a gate passes.
+> **Status:** P0 passed on 2026-12-09 (`docs/gates/P0.md`). P1 runs on branch `phase/1-ingest`, and its plan is in `docs/gates/P1.md`. Update the **Current phase** line below whenever a gate passes.
 >
-> **Current phase:** P0
+> **Current phase:** P1
 
 ---
 
@@ -18,7 +18,7 @@ The first target (MVP) is 25–30 public product-review videos and 60 labelled q
    ```
 2. **Never re-describe an unchanged video.** The describe cache key is `sha256(video bytes) + model + promptVersion + schemaVersion`. To reprocess, bump the prompt version, pass `--force-reprocess`, and run a dry-run cost estimate first.
 3. **All LLM calls go through `src/llm`.** It handles retries, the budget guard, the cost ledger (`llm_calls`) and the caches. Lint bans importing `@google/genai` anywhere else.
-4. **All DB access goes through `withTenant()` in `src/db`.** RLS is forced on every tenant table. Lint bans `pool.query` outside `src/db`.
+4. **All DB access goes through `withTenant()` in `src/db`.** The only exception is `withSystem()`, which is for the system tables (`llm_calls`, `embedding_cache`, eval tables). Those tables hold no tenant content (ADR-002). RLS is forced on every tenant table. Lint bans `pool.query` and importing `pg` outside `src/db`.
 5. **Contracts are frozen within a phase.** The contracts are `src/schemas/**` and `db/migrations/**`. Changing them needs architect approval. Migrations are append-only.
 6. **Implementer agents never edit `eval/queries` or `eval/qrels`.** Only the eval agent and the human do.
 7. **Use the holdout set only at gates, and at most once per gate.** If anyone tunes on holdout, refresh the holdout set.
@@ -28,19 +28,19 @@ The first target (MVP) is 25–30 public product-review videos and 60 labelled q
 
 | Concern | Choice |
 |---|---|
-| Runtime | Node 22 LTS, TypeScript strict, ESM, pnpm 10. Run with `tsx` and `node --env-file=.env` (no dotenv). |
-| Video LLM | `@google/genai`. Start on a Gemini API key (Files API + YouTube URL input). Switch to Vertex + GCS in P8 via `GOOGLE_GENAI_USE_VERTEXAI=true`. |
-| Models (pin in `src/config.ts`, verify in P0) | Describe + agent: `gemini-3-flash` (fallback `gemini-2.5-flash`). Judge + gold pre-labels: `gemini-3-pro`. Query rewrite: flash-lite. |
+| Runtime | Node 24 LTS (`engines.node >=22`), TypeScript strict, ESM. pnpm 10.34.9, installed with `npm i -g pnpm` because `corepack enable` needs admin. Run with `tsx` and `node --env-file=.env` (no dotenv). |
+| Video LLM | `@google/genai`. Start on a Gemini API key (Files API + YouTube URL input). The Gemini API is pinned to `apiVersion: 'v1beta'` because `v1` hides the preview models. That is a beta surface (ADR-001). Switch to Vertex + GCS in P8 via `GOOGLE_GENAI_USE_VERTEXAI=true`; Vertex keeps the SDK default. |
+| Models (pin in `src/config.ts` with `MODEL_*` env overrides; IDs verified via `models.list` on 2026-12-09, except `MODEL_GOLD`; ADR-001, ADR-005) | Describe, agent, judge and qrel pre-labels: `gemini-4-neon` (describe fallback `gemini-3-flash-preview`). Gold-description pre-labels: `gemini-4-carbon` (`MODEL_GOLD`), a different model so that P2 does not grade neon against neon. Query rewrite: `gemini-3.1-flash-lite`. Neon has no explicit context caching, only implicit. Don't use `gemini-4-argon` (deprecated; it routes to Carbon from 2026-12-15), `gemini-3-pro-preview` (shut down) or `gemini-2.5-flash` (deprecated). |
 | Embeddings | `gemini-embedding-001` truncated to **768-d** (MRL), L2-normalized. `taskType` is RETRIEVAL_DOCUMENT for chunks and RETRIEVAL_QUERY for queries. Local alternative: `Xenova/bge-base-en-v1.5` behind the same `Embedder` interface. Rows are tagged with `embedding_model`; never mix models in one query. |
 | Reranker | `Xenova/bge-reranker-base` (local cross-encoder) vs flash-lite listwise. Eval picks the winner. |
-| DB | Docker Compose `pgvector/pgvector:pg17` (pin the digest; pgvector ≥ 0.8). Libraries: `pg`, `pgvector`, **Kysely** + `kysely-codegen`. Migrations are plain SQL run by `node-pg-migrate`. Use a named volume only. |
+| DB | Docker Compose `pgvector/pgvector:pg17` (pin the digest; pgvector ≥ 0.8). Libraries: `pg`, `pgvector`, **Kysely** + `kysely-codegen`. Migrations are plain SQL run by `node-pg-migrate`. Data lives on a named volume only. The one bind mount is the read-only `db/init` script, which creates the roles on first volume init (ADR-001). |
 | Schemas | zod v4 is the single source of truth. `z.toJSONSchema()` produces Gemini's `responseJsonSchema`. |
 | Async | `p-limit`. `p-retry` (exponential backoff + jitter, only on 429/5xx/ECONNRESET). `AbortSignal.timeout/any`. `stream/promises.pipeline`. `execa` for yt-dlp and ffprobe. |
 | API/UI | Fastify 5 + `fastify-type-provider-zod`, SSE for `/ask`. Vite + React in `web/`. |
 | Misc | pino (redacts secrets), commander CLI, lru-cache, vitest, typescript-eslint flat config, prettier. |
-| System tools | yt-dlp, ffmpeg, Docker Desktop (WSL2), all installed via winget. |
+| System tools | yt-dlp (winget), ffmpeg, Docker Desktop (WSL2). Start the Docker engine before `pnpm db:up`. |
 
-> **OneDrive warning:** the repo currently lives under `OneDrive\Desktop`. Move it to `C:\dev\searchable_videos` before `pnpm install`, because OneDrive file locks break pnpm.
+> **OneDrive:** the repo stays in `OneDrive\Desktop` (user decision, 2026-12-09). Pause OneDrive sync during `pnpm install`. If hardlinks or file locks fail (EPERM/EBUSY), set `node-linker=isolated` and `package-import-method=copy` in `.npmrc`.
 
 ## 3. Repo layout
 
@@ -59,7 +59,7 @@ src/db/                                pool, withTenant(), generated types
 src/retrieval/ src/rerank/ src/agent/ src/eval/ src/api/ src/jobs/ src/cli/
 eval/{queries,qrels,gold,reports}/     JSONL in git is the source of truth; eval agent only
 data/                                  gitignored except manifest.csv
-test/{unit,int,fixtures}  web/  docs/{adr,gates,notes}/
+test/{unit,int,live,fixtures}  web/  docs/{adr,gates,notes}/
 ```
 
 ## 4. Commands
@@ -70,8 +70,11 @@ These are planned scripts. Create them in P0 and keep this list accurate.
 |---|---|
 | `pnpm check` | Typecheck + lint + unit tests. No network, no DB. **Required before every commit.** |
 | `pnpm test:int` | Integration tests against the compose DB. Includes the RLS leak tests. |
-| `LIVE=1 pnpm test:live` | A few real Gemini calls. All other tests use `test/fixtures/gemini`. |
-| `pnpm db:up` / `pnpm db:migrate` / `pnpm db:codegen` | Start the DB, run migrations, regenerate types. |
+| `pnpm test:live` | A few real Gemini calls, which cost money. The script sets `LIVE=1` through cross-env. Live tests skip unless `LIVE=1`, so the unit and int runs never call Gemini. All other tests use `test/fixtures/gemini`. |
+| `pnpm db:up` / `pnpm db:migrate` / `pnpm db:codegen` | Start the DB. On a fresh volume, `db/init/00-roles.sh` creates the roles and extensions. Run migrations as `app_owner`. Regenerate types. |
+| `pnpm smoke` | One Gemini call through `src/llm`, logged to `llm_calls`. Checks the configured model IDs with `models.list`. |
+| `pnpm db:seed` | Idempotently create the `mvp` tenant (P1). |
+| `pnpm manifest:check` | Validate `data/manifest.csv`: its schema and the P1 composition rules (P1). |
 | `pnpm ingest` | Ingest the videos listed in the manifest. |
 | `pnpm describe [--dry-run] [--force-reprocess]` | Generate descriptions. |
 | `pnpm embed` | Chunk and embed descriptions. |
@@ -85,7 +88,7 @@ These are planned scripts. Create them in P0 and keep this list accurate.
 **Fields:**
 - `title`, `oneLiner`, `summary` (300–1500 chars), `language` (BCP-47), `durationSec`
 - `contentType`: review | comparison | unboxing | long_term | first_impressions | sponsored_ad | other
-- `products[1..5]`: name, brand, category, modelNumber, isPrimary, priceMentioned{amount, currency}
+- `products[0..5]`: name, brand, category, modelNumber, isPrimary, priceMentioned{amount, currency}. The list may be empty only when `qualityFlags.not_a_review` is set (ADR-002).
 - `topics[≤10]`
 - `aspectSentiments[≤13]`: aspect, polarity, intensity 1–5, evidence, startSec
   - aspect enum: price, value, build_quality, durability, performance, battery, design, usability, software, sound, camera, customer_service, other
@@ -101,12 +104,12 @@ These are planned scripts. Create them in P0 and keep this list accurate.
 - Use `.nullable()`, never `.optional()`.
 - No unions and no recursion (stay inside Gemini's schema subset).
 
-**Call settings:** `responseMimeType: 'application/json'` + `responseJsonSchema`, thinking low, `mediaResolution` LOW when the video is over 120s.
+**Call settings:** `responseMimeType: 'application/json'` + `responseJsonSchema`, thinking low, `mediaResolution` LOW when the video is over 120s. On Gemini 3 and 4, the default, LOW and MEDIUM settings all cost 70 tokens per frame. HIGH costs 280 per frame and needs an ADR (ADR-005).
 
 **Semantic checks after parsing:**
-- every timestamp ≤ duration
+- every timestamp (integer seconds) ≤ ffprobe duration
 - segments ordered and non-overlapping
-- exactly one `isPrimary` product
+- exactly one `isPrimary` product when `products` is non-empty
 - every complaint's aspect also appears in aspectSentiments as negative or mixed
 
 If any check fails, make one repair call. If it still fails, set `valid=false` and mark it `needs_review`.
@@ -116,10 +119,11 @@ If any check fails, make one repair call. If it still fails, set `valid=false` a
 **Roles:**
 - `app_owner` owns the tables and runs migrations.
 - `app_user` is the runtime role: not the owner, no BYPASSRLS.
+- `db/init/00-roles.sh` creates both roles on first volume init. Migrations cannot change roles (ADR-001 Decision 4).
 
 **Tables:**
 - `tenants`
-- `videos`: `UNIQUE(tenant_id, content_sha256)`
+- `videos`: `UNIQUE(tenant_id, content_sha256)` and `UNIQUE(tenant_id, external_key)`. `external_key` is the manifest key, and qrels use it (ADR-004).
 - `video_descriptions`
   - Holds the jsonb description, valid flag, cost and latency, `is_current`.
   - Denormalized filter columns: brand, category, content_type, recommendation, sponsored.
@@ -128,7 +132,7 @@ If any check fails, make one repair call. If it still fails, set `valid=false` a
   - Columns: strategy, field, start/end sec, contextual `header` ("Brand | Product | field"), content, `embedding vector(768)`, embedding_model
   - Plus a generated `tsv`: header weighted A, content weighted B.
 - `embedding_cache`: global, content-addressed.
-- `llm_calls`: the cost ledger.
+- `llm_calls`: the cost ledger. It is a system table: no RLS, nullable `tenant_id`, no prompt or response text, and `app_user` gets INSERT and SELECT only. Columns are in ADR-002.
 - `jobs`: claimed with `FOR UPDATE SKIP LOCKED`.
 - Eval tables: `eval_queries`, `eval_qrels` (grade 0–3), `eval_runs`, `eval_results`.
 
@@ -167,7 +171,7 @@ All three use the contextual header.
 - Grounded answers cite `[videoId@mm:ss]`.
 
 **Budgets:**
-- ≤ 4 tool calls and ≤ 20k input tokens per query.
+- ≤ 4 tool calls, ≤ 20k input tokens and ≤ 3k output tokens (incl. thinking) per query. On neon that bounds a query at about $0.105, under `QUERY_HARD_CAP_USD` (ADR-005).
 - 8s deadline via AbortController, propagated to Gemini and the DB.
 - When a budget runs out, fall back to plain hybrid search.
 
@@ -180,16 +184,17 @@ At every gate:
 - Then update **Current phase** at the top of this file.
 
 ### P0 Setup
-1. Move the repo out of OneDrive.
+1. The repo stays in OneDrive, with the §2 mitigations (user decision, 2026-12-09).
 2. Scaffold pnpm, tsconfig, eslint (including the import/query bans), prettier, vitest, `.gitattributes`, `docker-compose.yml`, `.env.example`, `src/config.ts`.
 3. Wire up the `pnpm check` and DB scripts.
 4. Write ADRs 001–004: stack, schema, chunking, eval.
-5. Make one Gemini smoke call through `src/llm` and log it to `llm_calls`.
+5. Write migration `001_init.sql` with only `tenants` and `llm_calls` (ADR-002). Add `withTenant`/`withSystem`.
+6. Make one Gemini smoke call through `src/llm` and log it to `llm_calls`.
 
 **Gate:**
 - The compose DB is healthy.
 - `pnpm check` is green on a clean clone.
-- The smoke call shows up in the ledger.
+- The smoke call to `gemini-4-neon` shows up in the ledger.
 
 ### P1 Ingest
 1. `data/manifest.csv`: 30 public review videos, 30–240s each.
@@ -197,7 +202,7 @@ At every gate:
    - ≥ 1 non-English video
    - ≥ 3 videos with clear price complaints
    - 2 adversarial non-reviews
-2. Write migration `001_init.sql`.
+2. Write migration `002_videos.sql` (`videos` only; ADR-002 B). `001_init.sql` shipped in P0, and `video_descriptions`/`video_aspects` ship as `003_descriptions.sql` at P2 start.
 3. Download with yt-dlp (≤ 720p): streamed, sha256 computed in-stream, ffprobe for duration.
 4. Upload to the Files API and track the 48h expiry. Use `p-limit(3)`. If an upload fails, fall back to passing the YouTube URL.
 
@@ -211,8 +216,8 @@ At every gate:
 1. Write the `describe.v1` prompt and the structured call.
 2. Add zod parsing, semantic checks and the repair call.
 3. Add the cache, `p-limit(4)` + `p-retry`, and a `--dry-run` cost estimate via `countTokens`.
-4. Populate `video_aspects`.
-5. In parallel, the eval agent writes gold descriptions for 5 videos.
+4. Write migration `003_descriptions.sql` (`video_descriptions`, `video_aspects`), then populate `video_aspects`.
+5. In parallel, the eval agent writes gold descriptions for 5 videos. `MODEL_GOLD` pre-labels them and the human corrects every field. ingest-describe also describes those 5 with `MODEL_DESCRIBE_FALLBACK`, and the gate report shows the gold metrics for both models (ADR-005 §6).
 
 **Gate:**
 
@@ -223,7 +228,7 @@ At every gate:
 | Semantic checks pass | ≥ 95% |
 | Aspect-polarity accuracy vs gold | ≥ 0.85 |
 | Complaint recall vs gold | ≥ 0.80 |
-| Average cost per video | ≤ $0.03 |
+| Average cost per video | ≤ $0.15 (`gemini-4-neon`; ADR-005) |
 | p95 latency per video | ≤ 60s |
 | Gemini calls on re-run | 0 |
 
@@ -241,11 +246,11 @@ This starts during P2. **No retrieval tuning happens before this gate passes.**
    | Negation | 6 |
    | Visual/on-screen | 6 |
 
-2. Build graded qrels (0–3): pool the union of each strategy's top 20, pre-label with Gemini Pro, then a human verifies.
+2. Build graded qrels (0–3): pool the union of each strategy's top 20, pre-label with `MODEL_JUDGE` (one call per video; ADR-004), then a human verifies.
 3. Write pure, unit-tested functions for recall@k, MRR@10 and nDCG@10.
 4. Build the LLM judge:
    - Faithfulness = supported claims / total claims. Also measure citation precision.
-   - Calibrate it against 30 answers scored by a human.
+   - Calibrate it against 30 answers scored by a human. Generate those answers with `MODEL_AGENT`, because the judge is the same model. If agreement is below 0.85, switch the judge to Carbon and recalibrate.
 5. `pnpm eval` writes `eval_runs` plus a markdown report.
 
 **Gate:**
@@ -290,9 +295,11 @@ This starts during P2. **No retrieval tuning happens before this gate passes.**
 | Citation precision | ≥ 0.95 |
 | p95 end-to-end | ≤ 6s |
 | First token | ≤ 2s |
-| Cost per query | avg ≤ $0.01, hard cap $0.03, 0 cap violations |
+| Cost per query | avg ≤ $0.06, hard cap $0.12, 0 cap violations (ADR-005) |
 
 Keep the reranker only if it adds ≥ +0.03 MRR for ≤ +300ms p95.
+
+The latency targets are unchanged for neon because there is no evidence yet, and P6 measures them first. If they miss, follow the ADR-005 latency ladder before proposing new targets.
 
 ### P7 API and UI
 1. Endpoints: `POST /v1/search`, `POST /v1/ask` (SSE), `GET /v1/videos/:id`.
@@ -334,6 +341,10 @@ The agents are defined in `.claude/agents/`. Planning and architecture always ru
 | `api-ui` | Sonnet 5.5 | medium | `src/api`, `web/` | P6 (skeleton), P7 |
 | `reviewer-qa` | Opus 5.5 | high | none: read-only, may run tests and eval | end of every phase, P8 |
 | `scout` | Haiku 5.5 | low | `data/manifest.csv`, `docs/notes` | P0–P1 dataset, summaries, chores |
+
+Paths not listed above:
+- The lead owns the root config files, `src/config.ts` and `src/cli/index.ts`.
+- `src/cli/<cmd>.ts` and `test/*/<domain>/` belong to that domain's owner (ADR-001).
 
 ### Parallelism map
 ∥ means run in parallel, → means sequential.
@@ -406,13 +417,14 @@ NEXT: proposed task + owner
 
 ## 8. Cost and budget controls
 
-- **Env budgets.** The guard in `src/llm` refuses a call *before* it would exceed one:
-  - `BUDGET_RUN_USD=2`
-  - `BUDGET_DAILY_USD=5`
-  - `QUERY_HARD_CAP_USD=0.03`
-- **`--dry-run` first.** Any describe batch over 5 videos needs a dry-run estimate. Runs over 100 videos use the Batch API.
+- **Env budgets.** These are sized for `gemini-4-neon` (ADR-005). The guard in `src/llm` refuses a call *before* it would exceed one:
+  - `BUDGET_RUN_USD=8`. A full 30-video describe run is about $3, and about $6 in the worst case.
+  - `BUDGET_DAILY_USD=20`
+  - `QUERY_HARD_CAP_USD=0.12`
+- **`--dry-run` first.** Any describe batch over 5 videos needs a dry-run estimate. Runs over 100 videos use the Batch API, which halves neon's price ($1.50 / $7.50 per 1M tokens).
+- **Prices** live in `src/llm/pricing.ts` with `PRICE_VERSION`. Re-verify them at every gate. Neon has only implicit caching: hits bill at $0.15 per 1M tokens but are never budgeted for. Keep stable prefixes first in every prompt.
 - **Embedding cache.** The key is `sha256(text) + model + dims + taskType`. Query embeddings also go in an in-process LRU of 1k entries.
-- **Judge cache and cap.** Judge results are cached by (answer hash, judge version). Judge spend is capped at $0.50 per eval run.
+- **Judge cache and cap.** Judge results are cached by (answer hash, judge version, judge model). Judge spend is capped at $2.00 per eval run: 40 dev answers cost about $1.40 on neon, or about $1.84 on the Carbon fallback.
 
 ## 9. Testing, commits and Windows
 
@@ -437,4 +449,4 @@ A new module ships with its tests in the same commit.
 - No bash-only package scripts.
 - Use `node:path` everywhere.
 - Force LF via `.gitattributes`.
-- Docker named volumes only.
+- Docker named volumes only for data. The read-only `db/init` mount is the one exception.

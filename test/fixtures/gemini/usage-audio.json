@@ -1,0 +1,12 @@
+{
+  "promptTokenCount": 1200,
+  "promptTokensDetails": [
+    { "modality": "VIDEO", "tokenCount": 800 },
+    { "modality": "AUDIO", "tokenCount": 300 },
+    { "modality": "TEXT", "tokenCount": 100 }
+  ],
+  "cachedContentTokenCount": 0,
+  "candidatesTokenCount": 400,
+  "thoughtsTokenCount": 150,
+  "totalTokenCount": 1750
+}

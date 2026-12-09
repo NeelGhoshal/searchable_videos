@@ -4,17 +4,18 @@ import { parseEnv, requireEnv } from '../../src/config.js';
 describe('parseEnv', () => {
   it('applies defaults to an empty env', () => {
     const env = parseEnv({});
-    expect(env.BUDGET_RUN_USD).toBe(2);
-    expect(env.BUDGET_DAILY_USD).toBe(5);
-    expect(env.QUERY_HARD_CAP_USD).toBe(0.03);
+    expect(env.BUDGET_RUN_USD).toBe(8);
+    expect(env.BUDGET_DAILY_USD).toBe(20);
+    expect(env.QUERY_HARD_CAP_USD).toBe(0.12);
     expect(env.EMBED_DIMS).toBe(768);
     expect(env.GOOGLE_GENAI_USE_VERTEXAI).toBe(false);
     expect(env.MODEL_EMBED).toBe('gemini-embedding-001');
+    expect(env.MODEL_GOLD).toBe('gemini-4-carbon');
   });
 
   it('treats empty strings from a copied .env.example as unset', () => {
     const env = parseEnv({ BUDGET_RUN_USD: '', GEMINI_API_KEY: '', LOG_LEVEL: '' });
-    expect(env.BUDGET_RUN_USD).toBe(2);
+    expect(env.BUDGET_RUN_USD).toBe(8);
     expect(env.GEMINI_API_KEY).toBeUndefined();
     expect(env.LOG_LEVEL).toBe('info');
   });

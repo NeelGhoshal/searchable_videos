@@ -2,8 +2,8 @@ name: searchable-videos
 
 services:
   db:
-    # TODO(P0): pin by digest once the engine is up: `docker inspect --format '{{index .RepoDigests 0}}' pgvector/pgvector:0.8.1-pg17`
-    image: pgvector/pgvector:0.8.1-pg17
+    # Tag kept for readability; the digest is what is pulled (pgvector 0.8.1, PG 17).
+    image: pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres

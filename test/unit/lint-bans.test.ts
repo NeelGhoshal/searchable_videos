@@ -25,6 +25,15 @@ describe('lint bans', () => {
     expect(await ruleIds(code, 'src/db/x.ts')).not.toContain('no-restricted-syntax');
   });
 
+  it('bans .query() on any receiver, not just variables named pool/client', async () => {
+    const code =
+      'declare function database(): { pool: { query(s: string): Promise<unknown> } };\nexport const r = database().pool.query("select 1");\n';
+    expect(await ruleIds(code, 'src/retrieval/x.ts')).toContain('no-restricted-syntax');
+    const computed =
+      'declare const db: { conn: { query(s: string): Promise<unknown> } };\nexport const r = db.conn.query("select 1");\n';
+    expect(await ruleIds(computed, 'src/api/x.ts')).toContain('no-restricted-syntax');
+  });
+
   it('bans importing pg outside src/db', async () => {
     const code = "import pg from 'pg';\nexport const x = pg;\n";
     expect(await ruleIds(code, 'src/api/x.ts')).toContain('no-restricted-imports');

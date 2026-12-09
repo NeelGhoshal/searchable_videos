@@ -14,8 +14,9 @@ const pgBan = {
   message: 'All DB access goes through withTenant() in src/db (CLAUDE.md §1.4).',
 };
 const poolQueryBan = {
-  selector: "CallExpression[callee.property.name='query'][callee.object.name=/^(pool|client)$/]",
-  message: 'pool.query/client.query is only allowed in src/db; use withTenant() (CLAUDE.md §1.4).',
+  // Any `<expr>.query(...)`, including `database().pool.query()` or `x.client.query()`.
+  selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='query']",
+  message: '.query() is only allowed in src/db; use withTenant()/withSystem() (CLAUDE.md §1.4).',
 };
 
 export default tseslint.config(

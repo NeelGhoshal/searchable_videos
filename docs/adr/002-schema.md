@@ -3,6 +3,7 @@
 - **Status:** Accepted (2026-12-09).
   - Decisions B to E apply from P0.
   - Decision A is frozen when P2 starts.
+  - Decision C was amended on 2026-12-09 to describe the initdb bootstrap that shipped.
 - **Deciders:** architect
 
 ## Context
@@ -44,25 +45,31 @@ The fields are as in §5.1, with these clarifications:
 | File | Phase | Contents |
 |---|---|---|
 | `001_init.sql` | **P0** | `CREATE EXTENSION IF NOT EXISTS vector`, `current_tenant_id()`, `tenants`, `llm_calls` |
-| `002_videos.sql` | P1 | videos (+ `external_key`, `UNIQUE(tenant_id, external_key)`), video_descriptions, video_aspects |
-| `003_chunks.sql` | P3/P4 | chunks, embedding_cache, HNSW + GIN |
-| `004_eval.sql` | P3 | eval_queries, eval_qrels, eval_runs, eval_results |
-| `005_jobs.sql` | P8 | jobs (multi-tenant claim design decided then) |
+| `002_videos.sql` | P1 | videos only (+ `external_key`, `UNIQUE(tenant_id, external_key)`; the columns are in `docs/gates/P1.md`) |
+| `003_descriptions.sql` | P2 start | video_descriptions, video_aspects |
+| `004_chunks.sql` | P3/P4 | chunks, embedding_cache, HNSW + GIN |
+| `005_eval.sql` | P3 | eval_queries, eval_qrels, eval_runs, eval_results |
+| `006_jobs.sql` | P8 | jobs (multi-tenant claim design decided then) |
+
+- **Amended at P1 kickoff (2026-12-09):** `video_descriptions` and `video_aspects` move from `002` to a new `003`, and the later files shift by one.
+  - Why: P1 does not use those tables, and their columns (cache key, repair and `needs_review` state, aspect aggregation) are only exercised by the describe pipeline. Freezing them a phase early is the same mistake that the "Ship all of §5.2 in P0" alternative was rejected for.
 
 - **This resolves the conflict.** P0 ships only what the ledger needs, plus one RLS table so that `withTenant` can be tested.
 - Each later file needs architect approval at the start of its phase. db-retrieval authors it.
 - The logical names above stay fixed even if node-pg-migrate needs a different filename prefix.
 
-## Decision C: roles and bootstrap
+## Decision C: roles and bootstrap (amended 2026-12-09 to match the shipped code; see ADR-001 Decision 4)
 
-`pnpm db:migrate` first runs an idempotent bootstrap as `DATABASE_ADMIN_URL`:
+`db/init/00-roles.sh` runs as the `postgres` superuser through the image's `/docker-entrypoint-initdb.d` hook. It runs on the first init of an empty volume only.
 
-- `app_owner`: LOGIN, NOSUPERUSER, NOCREATEROLE, NOBYPASSRLS. It owns the database and schema `public`.
-- `app_user`: LOGIN, NOSUPERUSER, NOBYPASSRLS. It owns nothing.
-- `CREATE EXTENSION vector`.
-- The role passwords are parsed from the role URLs.
+- `app_owner`: LOGIN, NOSUPERUSER, NOBYPASSRLS, and NOCREATEROLE by default. It gets ALL on the database and owns schema `public`.
+- `app_user`: LOGIN, NOSUPERUSER, NOBYPASSRLS. It gets CONNECT on the database and USAGE on `public`, and it owns nothing.
+- `CREATE EXTENSION vector` and `pgcrypto`.
+- The passwords come from `APP_OWNER_PASSWORD` and `APP_USER_PASSWORD`. They must match `DATABASE_URL_OWNER` and `DATABASE_URL`.
 
-After that, migrations run as `app_owner`. Every table gets explicit per-table GRANTs in the migration that creates it. Default privileges are not used.
+After that, `pnpm db:migrate` runs the migrations as `app_owner` (`DATABASE_URL_OWNER`). Every table gets explicit per-table GRANTs in the migration that creates it. Default privileges are not used.
+
+Grant changes ship as migrations. Role changes cannot, because `app_owner` cannot alter roles (ADR-001 Decision 4).
 
 ## Decision D: tenancy and RLS
 
