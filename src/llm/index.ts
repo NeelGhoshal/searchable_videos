@@ -1,5 +1,6 @@
 export * from './budget.js';
-export { createGeminiClient } from './client.js';
+export { FilesApiUnavailableError, createGeminiClient, createGeminiFilesClient } from './client.js';
+export * from './files.js';
 export * from './generate.js';
 export { InMemoryLedger } from './ledger.js';
 export * from './models.js';

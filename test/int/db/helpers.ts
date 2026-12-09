@@ -54,6 +54,7 @@ export async function dropTenant(owner: pg.Pool, id: string): Promise<void> {
   try {
     await client.query('BEGIN');
     await client.query("select set_config('app.tenant_id', $1, true)", [id]);
+    await client.query('delete from videos where tenant_id = $1', [id]);
     await client.query('delete from tenants where id = $1', [id]);
     await client.query('COMMIT');
   } catch (err) {

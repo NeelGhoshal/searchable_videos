@@ -11,17 +11,21 @@ import {
   type GoogleGenAIOptions,
   type GenerateContentResponseUsageMetadata,
   type ContentListUnion,
+  type File as SdkFile,
 } from '@google/genai';
 import { requireEnv, type Env } from '../config.js';
 import type { LlmBackend } from '../schemas/llmCall.js';
 import { httpStatusOf } from './retry.js';
 import type {
+  FilesClient,
   GenerateRequest,
   LlmClient,
   LlmContents,
+  LlmFile,
   LlmUsage,
   MediaResolutionLevel,
   RawGenerateResult,
+  RemoteFileState,
   ThinkingLevel as ThinkingLevelName,
 } from './types.js';
 
@@ -174,6 +178,67 @@ export function createGeminiClient(env: Env): LlmClient {
         if (httpStatusOf(err) === 404) return false;
         throw err;
       }
+    },
+  };
+}
+
+/** Thrown on Vertex, where the Files API does not exist (P8 uses GCS instead). */
+export class FilesApiUnavailableError extends Error {
+  readonly code = 'files_api_unavailable';
+  constructor() {
+    super('The Files API is only available on the Gemini Developer API, not on Vertex');
+    this.name = 'FilesApiUnavailableError';
+  }
+}
+
+function fileState(state: string | undefined): RemoteFileState {
+  if (state === 'ACTIVE' || state === 'FAILED') return state;
+  return 'PROCESSING';
+}
+
+/** Maps an SDK `File` to `LlmFile`. Pure, so it is unit-tested. */
+export function llmFileFromSdk(file: SdkFile): LlmFile {
+  if (!file.name || !file.uri) throw new Error('Files API returned a file without name or uri');
+  const expires = file.expirationTime ? new Date(file.expirationTime) : null;
+  const size = file.sizeBytes === undefined ? null : Number(file.sizeBytes);
+  return {
+    name: file.name,
+    uri: file.uri,
+    mimeType: file.mimeType ?? null,
+    state: fileState(file.state),
+    expiresAt: expires && !Number.isNaN(expires.getTime()) ? expires : null,
+    sizeBytes: size !== null && Number.isFinite(size) ? size : null,
+    errorMessage: file.error?.message ?? null,
+  };
+}
+
+/** The Files API client. Gemini Developer API only; every call throws on Vertex. */
+export function createGeminiFilesClient(env: Env): FilesClient {
+  const { backend, ...options } = sdkOptionsFor(env);
+  if (backend === 'vertex') {
+    const fail = (): Promise<never> => Promise.reject(new FilesApiUnavailableError());
+    return { backend, upload: fail, get: fail };
+  }
+  const ai = new GoogleGenAI(options);
+  return {
+    backend,
+    async upload(req, signal) {
+      const file = await ai.files.upload({
+        file: req.path,
+        config: {
+          mimeType: req.mimeType,
+          ...(req.displayName ? { displayName: req.displayName } : {}),
+          ...(signal ? { abortSignal: signal } : {}),
+        },
+      });
+      return llmFileFromSdk(file);
+    },
+    async get(name, signal) {
+      const file = await ai.files.get({
+        name,
+        ...(signal ? { config: { abortSignal: signal } } : {}),
+      });
+      return llmFileFromSdk(file);
     },
   };
 }

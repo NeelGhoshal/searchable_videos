@@ -52,16 +52,22 @@ export const PRICES: Readonly<Record<string, ModelPrice>> = {
   // ADR-001 gives no separate audio price for the lite models: assume = text.
   'gemini-3.5-flash-lite': { inputPer1M: 0.3, audioInputPer1M: 0.3, outputPer1M: 2.5 },
   'gemini-3.1-flash-lite': { inputPer1M: 0.25, audioInputPer1M: 0.25, outputPer1M: 1.5 },
-  // ADR-001 lists the <=200k tier only. Above it we assume 2x as a deliberately
-  // conservative bound (budget guard errs high); verify against the pricing page.
+  // Verified 2026-12-09 on aistudio.google.com/docs/pricing: prompts > 200k bill
+  // input $4.00 (2x) and output $18.00 (1.5x). Batch is $1/$6, and $2/$9 above 200k.
   'gemini-3.1-pro-preview': {
     inputPer1M: 2.0,
     audioInputPer1M: 2.0,
     outputPer1M: 12.0,
-    longPrompt: { thresholdTokens: 200_000, inputMultiplier: 2, outputMultiplier: 2 },
+    batch: { inputPer1M: 1.0, outputPer1M: 6.0 },
+    longPrompt: { thresholdTokens: 200_000, inputMultiplier: 2, outputMultiplier: 1.5 },
   },
-  // ADR-001: "verify in P0". 0.15 is the historical list price; unverified.
-  'gemini-embedding-001': { inputPer1M: 0.15, audioInputPer1M: 0.15, outputPer1M: 0 },
+  // Verified 2026-12-09 on aistudio.google.com/docs/pricing: $0.15 standard, $0.075 batch.
+  'gemini-embedding-001': {
+    inputPer1M: 0.15,
+    audioInputPer1M: 0.15,
+    outputPer1M: 0,
+    batch: { inputPer1M: 0.075, outputPer1M: 0 },
+  },
 };
 
 export class UnknownModelPriceError extends Error {

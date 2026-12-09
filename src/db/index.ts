@@ -4,4 +4,6 @@
 export { closeDatabase, withSystem, withTenant } from './client.js';
 export type { Tx, TxRunner } from './client.js';
 export { createPgLedger, llmCallToRow } from './ledger.js';
-export type { DB, LlmCalls, Tenants } from './types.js';
+export { MVP_TENANT_ID } from './constants.js';
+export { createPgVideoStore } from './videoStore.js';
+export type { DB, LlmCalls, Tenants, Videos } from './types.js';

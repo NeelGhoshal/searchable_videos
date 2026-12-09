@@ -20,11 +20,16 @@
     "db:down": "docker compose down",
     "db:migrate": "node --env-file=.env --import tsx src/db/migrate.ts",
     "smoke": "node --env-file=.env --import tsx src/cli/smoke.ts",
-    "db:codegen":"kysely-codegen --env-file .env --dialect postgres --url \"env(DATABASE_URL_OWNER)\" --out-file src/db/types.ts --exclude-pattern pgmigrations"
+    "db:codegen": "kysely-codegen --env-file .env --dialect postgres --url \"env(DATABASE_URL_OWNER)\" --out-file src/db/types.ts --exclude-pattern pgmigrations",
+    "ingest": "node --env-file=.env --import tsx src/cli/ingest.ts",
+    "manifest:check": "tsx src/cli/manifest-check.ts",
+    "db:seed": "node --env-file=.env --import tsx src/db/seed.ts"
   },
   "dependencies": {
     "@google/genai": "^3.8.0",
     "commander": "^15.1.0",
+    "csv-parse": "^7.0.3",
+    "execa": "^10.2.1",
     "kysely": "^0.29.9",
     "p-limit": "^7.3.3",
     "p-retry": "^9.0.0",

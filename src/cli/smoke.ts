@@ -68,6 +68,7 @@ async function main(): Promise<number> {
     ['MODEL_DESCRIBE_FALLBACK', env.MODEL_DESCRIBE_FALLBACK],
     ['MODEL_AGENT', env.MODEL_AGENT],
     ['MODEL_JUDGE', env.MODEL_JUDGE],
+    ['MODEL_GOLD', env.MODEL_GOLD],
     ['MODEL_REWRITE', env.MODEL_REWRITE],
     ['MODEL_EMBED', env.MODEL_EMBED],
   ];

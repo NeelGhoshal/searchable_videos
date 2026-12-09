@@ -65,3 +65,37 @@ export interface LlmClient {
   /** Direct lookup (models.get); false only on 404. Cross-check for listModels. */
   modelExists(model: string, signal?: AbortSignal): Promise<boolean>;
 }
+
+export type RemoteFileState = 'PROCESSING' | 'ACTIVE' | 'FAILED';
+
+/** A Files API resource, as seen by the rest of the codebase. */
+export interface LlmFile {
+  /** `files/<id>` */
+  name: string;
+  uri: string;
+  mimeType: string | null;
+  state: RemoteFileState;
+  /** Files API `expirationTime`; null when the service did not report one. */
+  expiresAt: Date | null;
+  sizeBytes: number | null;
+  /** Service-reported processing error, when `state` is FAILED. */
+  errorMessage: string | null;
+}
+
+export interface UploadFileRequest {
+  /** Absolute path on local disk. */
+  path: string;
+  mimeType: string;
+  displayName?: string;
+}
+
+/**
+ * The Files API surface. Separate from `LlmClient` because it is free, only
+ * exists on the Gemini Developer API (not Vertex) and is never budget-guarded.
+ */
+export interface FilesClient {
+  readonly backend: LlmBackend;
+  /** One HTTP upload. Retries and polling live in `uploadAndWaitActive()`. */
+  upload(req: UploadFileRequest, signal?: AbortSignal): Promise<LlmFile>;
+  get(name: string, signal?: AbortSignal): Promise<LlmFile>;
+}

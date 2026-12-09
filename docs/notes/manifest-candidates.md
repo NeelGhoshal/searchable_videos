@@ -117,3 +117,52 @@ Columns: url | title (as shown) | channel | brand | product | category | duratio
 | Duration 30–240s | 30 | 0 verified. Shorts risk falling under 30s |
 
 Next steps for P1 owners: play or transcribe each candidate to confirm duration, language, channel, public status and content. Drop any that fail. Keep at least 10 spares.
+
+## Update: yt-dlp verified (2026-12-09)
+
+Durations below come from yt-dlp metadata (`docs/notes/manifest-ytdlp-round1.txt`, `docs/notes/manifest-ytdlp-round2.txt`). Languages are from metadata unless marked "title". `data/manifest.csv` has the 30 rows.
+
+Final composition (not yet checked by `pnpm manifest:check`):
+- Rows: 30 (28 review, 2 adversarial)
+- Distinct brands: 25 (no `unspecified` rows remain)
+- Categories: 8
+- Non-English: 8 by metadata or title (4 Spanish clear; 4 Hindi-metadata, flagged)
+- priceComplaint=yes: 3 (GH2-Up8SLCc, fFbz5_pRUg8, OA8bgCYwgHc). mOWfDXeZGDg is `unknown`. OA8bgCYwgHc may be sponsored or brand content.
+- Adversarial: 2 (recipe clips 68mOzh91oZI, srfZTS5ri08)
+
+Pending for price-yes (no duration yet): Z_ZseH_ikH8 ("AirPods too expensive?") and OA8bgCYwgHc ("Good but expensive" Short). Lead should run yt-dlp on both. Either one in 30–240s and confirmed as a price complaint gives the third yes. mOWfDXeZGDg can also become yes if confirmed by watching.
+
+Known weak points:
+- No branded review in range has an explicit price complaint in its title.
+- Several `hi` metadata values are on English-titled videos. Confirm by listening.
+
+### Verified spares (duration in range, brand known)
+- QUR77UbnhjQ, SoundPEATS Clip1, 60s, en. Possible sponsorship.
+- isuBXmBoTXM, Zero Snap earbuds, 87s, metadata hi, title English.
+- C2Jt8jk3ufI, Sony MDR-ZX110 "$15", 227s, en.
+- OaM6IYYNTPY, Pigeon HealthiFry (Hindi title), 78s, hi.
+- ymMDhtBBqDg, Philips 6.2L, 72s, te per metadata. Title English.
+- 8Wd8YHhRPH4, paneer cutlets recipe, 136s, adversarial spare, en inferred.
+- 7suiCSF6CMA, NBC Selected, 76s, en. Multi-brand air fryer price test; brand `multiple`.
+- OizzVlTnhso, Beats unboxing/rant, 178s, en. Round 3.
+- Yr8E63zA2m8, AirPods "Don't Waste Your Money", 192s, en. Round 3; price angle implied, not stated.
+- DsanprBf-ZA, Beats Studio Pro vs Sony WH-1000XM4, 50s, en. Round 3.
+- mGtXDYS0dwM, Bose vs Beats ANC comparison, 229s, en. Round 3.
+- PlIpPJX7XEo, Bose QuietComfort Ultra vs Beats Studio Pro, 233s, en. Round 3.
+- GoDhZEVq_Ik, JBL Flip 7 "is it WORTH it?", 72s, en. Round 3.
+- aSmT6VDRo-w, Tensky smartwatch "looks more expensive", 122s, en. Round 3; price-positive, so priceComplaint=no.
+- TTiVUsdZmzA, Apple AirPods Max "why I caved", 61s, en. Round 3; displaced by OA8bgCYwgHc; priceComplaint=unknown.
+- Dropped: Z_ZseH_ikH8 "AirPods too expensive?", 346s, out of range.
+
+### Ineligible spares (sponsored promos, not reviews)
+- JN-lm86twh8 Samsung Galaxy Buds On, 122s
+- bmaQzEGa-IQ Samsung Galaxy Buds4 Pro, 83s
+- MO9HJsUxEEk Apple Watch Series 12, 101s
+
+### Weak spares (brand unknown, need a brand before use)
+9Fj35y9R18M (59s), hbFJw18DKSs (86s), 90W3ZWV7vvM (75s), Q-xcb0JOAFU (54s), A663E_JVeAE (50s), 9JNU15v_e_M (39s), lBHC3CoSPXE (37s), 2dfWQTl0hUQ (45s), at6hcOktcTA (78s), XK2yoaduJOE (32s), 9JH6r3YaREA (61s, Spanish commentary), Mxl2i2Lvt0Q (44s, commentary), 7fnSww7xAiM (69s, roundup).
+
+Verified eligible spares: 14 (the 7 above plus 7 from round 3). This meets the requirement of 10.
+
+### Dropped for range
+Out of 30 to 240s: most of the adversarial and Spanish candidates from round 1, plus the Spanish Ztella, Ysl and Ordinary items (6 to 33 min). Unavailable: 5lHC-ZL8GNw, kQqmEuiKVJo, jrukODCM7f8, p7fcTJOMv6c, zUcSpLxH8HQ. Under 30s: LqjzgD2uFYM (23s), f1ni21fek4g (29s).

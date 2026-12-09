@@ -1,1 +1,31 @@
-url,title,brand,product,category,language,duration_sec,notes
+videoKey,url,brand,product,category,language,durationSec,kind,priceComplaint,notes
+VeDooQJ2HgM,https://www.youtube.com/shorts/VeDooQJ2HgM,Nothing,Ear (a),earbuds,en,67,review,no,
+-Rvwe41n4_M,https://www.youtube.com/shorts/-Rvwe41n4_M,OnePlus,Buds Pro 3,earbuds,en,109,review,no,
+SDb72254mNY,https://www.youtube.com/shorts/SDb72254mNY,Soundcore,C50i,earbuds,en,119,review,no,
+_Xip9nLnI8Y,https://www.youtube.com/shorts/_Xip9nLnI8Y,Sony PlayStation,Pulse Explore,earbuds,en,60,review,unknown,long-term review
+bjHaggVUymk,https://www.youtube.com/shorts/bjHaggVUymk,VIDA,Buds PRO,earbuds,en,76,review,no,
+Zdvk9IeHiG4,https://www.youtube.com/shorts/Zdvk9IeHiG4,GTS,GTS 7 Pro,smartwatch,en,45,review,no,brand from title only
+K0DIOfuEsXA,https://www.youtube.com/watch?v=K0DIOfuEsXA,Google,Pixel Watch,smartwatch,en,107,review,unknown,title asks if still worth it
+4jWhugo1o6Y,https://www.youtube.com/shorts/4jWhugo1o6Y,HK11,Ultra 3,smartwatch,en,60,review,no,metadata language NA; en inferred from title
+fy_b3ybXI-M,https://www.youtube.com/shorts/fy_b3ybXI-M,Zero,Orbit 2,smartwatch,hi,104,review,unknown,metadata hi; title English; verify language
+fpjnkL-DY-w,https://www.youtube.com/shorts/fpjnkL-DY-w,USHA,Air Fryer,kitchen,hi,107,review,no,metadata hi; title English; verify language
+GG2MLcR9OnE,https://www.youtube.com/shorts/GG2MLcR9OnE,Philips,Air Fryer 6.2L,kitchen,hi,110,review,no,metadata hi; title mixed; verify language
+YHPFDrQydAc,https://www.youtube.com/shorts/YHPFDrQydAc,Pigeon,HealthiFry Digital Air Fryer,kitchen,hi,93,review,unknown,metadata hi; title English; budget framing only
+uMRqnN3_Atg,https://www.youtube.com/shorts/uMRqnN3_Atg,Ninja,AF181 Air Fryer,kitchen,en,46,review,no,
+SGCv6rX4rJw,https://www.youtube.com/shorts/SGCv6rX4rJw,Celestron,AstroMaster 70az,telescope,es,30,review,no,Spanish; 30s is the minimum
+Sdu72xtLHaw,https://www.youtube.com/shorts/Sdu72xtLHaw,Mobapad,Chitu 2 Pro2-HD,gamepad,es,179,review,no,Spanish; compared with Switch 2 pad
+P1Xdw90lbBw,https://www.youtube.com/shorts/P1Xdw90lbBw,ZIAJA,Mascarilla leche de cabra,beauty,es,45,review,no,Spanish
+KrOgZ17vqKo,https://www.youtube.com/shorts/KrOgZ17vqKo,Polaroid,P4,speaker,en,42,review,no,
+1YoudN0-4kM,https://www.youtube.com/watch?v=1YoudN0-4kM,Sony,MDR-7506,headphones,en,222,review,no,
+QL-qRXzpLPw,https://www.youtube.com/watch?v=QL-qRXzpLPw,Sony,MDR-ZX110NC,headphones,en,190,review,no,
+SkFZkEZ1xdQ,https://www.youtube.com/watch?v=SkFZkEZ1xdQ,Shokz,OpenRun Pro 2,headphones,es,130,review,unknown,Spanish title; language from title
+Pm4Wu6ar9N0,https://www.youtube.com/watch?v=Pm4Wu6ar9N0,Apple,USB-C EarPods,headphones,en,190,review,no,mic test vs AirPods Pro 2
+UxC5GnHIKyk,https://www.youtube.com/shorts/UxC5GnHIKyk,Lige,Smart Digital Watch,smartwatch,en,33,review,unknown,
+9dv5rkzKCRQ,https://www.youtube.com/watch?v=9dv5rkzKCRQ,Havit,Life N01H,headphones,en,237,review,no,
+2VrZulhYFEE,https://www.youtube.com/shorts/2VrZulhYFEE,Soundbud,OpenAnc,earbuds,en,124,review,no,
+GH2-Up8SLCc,https://www.youtube.com/watch?v=GH2-Up8SLCc,Beats,unnamed Beats headphones,headphones,en,137,review,yes,title Is This the End of Overpriced Headphones
+mOWfDXeZGDg,https://www.youtube.com/watch?v=mOWfDXeZGDg,Beats,unnamed Beats headphones,headphones,en,46,review,unknown,title does not name a price; confirm by watching
+fFbz5_pRUg8,https://www.youtube.com/watch?v=fFbz5_pRUg8,TOZO,NC9,earbuds,en,189,review,yes,complaint is about expensive earbuds (brand not named) vs 20 dollar TOZO
+OA8bgCYwgHc,https://www.youtube.com/watch?v=OA8bgCYwgHc,Apple,AirPods,earbuds,en,58,review,yes,channel Surfshark Academy; possibly sponsored or brand content
+68mOzh91oZI,https://www.youtube.com/watch?v=68mOzh91oZI,unspecified,air fryer in onion recipe,kitchen,en,197,adversarial,no,recipe clip; not a review; language inferred from title
+srfZTS5ri08,https://www.youtube.com/watch?v=srfZTS5ri08,unspecified,air fryer in French toast recipe,kitchen,en,234,adversarial,no,recipe clip (Preppy Kitchen); not a review; language inferred from title

@@ -8,17 +8,17 @@ describe('migrations', () => {
     expect(await runMigrations(ownerUrl())).toEqual([]);
   });
 
-  it('001_init created the P0 tables and is recorded first', async () => {
+  it('001_init and 002_videos created their tables and are recorded in order', async () => {
     const owner = ownerPool();
     try {
       const res = await owner.query<{ tablename: string }>(
         "select tablename from pg_tables where schemaname = 'public' and tablename <> 'pgmigrations' order by 1",
       );
       expect(res.rows.map((r) => r.tablename)).toEqual(
-        expect.arrayContaining(['llm_calls', 'tenants']),
+        expect.arrayContaining(['llm_calls', 'tenants', 'videos']),
       );
       const applied = await owner.query<{ name: string }>('select name from pgmigrations order by id');
-      expect(applied.rows[0]?.name).toBe('001_init');
+      expect(applied.rows.slice(0, 2).map((r) => r.name)).toEqual(['001_init', '002_videos']);
     } finally {
       await owner.end();
     }

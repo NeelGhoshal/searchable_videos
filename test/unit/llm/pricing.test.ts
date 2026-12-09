@@ -64,6 +64,19 @@ describe('estimateCostUsd', () => {
     const short = estimateCostUsd({ inputTokens: 200_000 }, 'gemini-3.1-pro-preview');
     const long = estimateCostUsd({ inputTokens: 200_001 }, 'gemini-3.1-pro-preview');
     expect(long).toBeGreaterThan(short * 1.99);
+    // Output above 200k bills at $18 (1.5x of $12), not 2x. Verified 2026-12-09.
+    const longOut = estimateCostUsd(
+      { inputTokens: 200_001, outputTokens: 1_000_000 },
+      'gemini-3.1-pro-preview',
+    );
+    expect(longOut - long).toBeCloseTo(18, 6);
+  });
+
+  it('prices the embedding model with its batch rate', () => {
+    expect(estimateCostUsd({ inputTokens: 1e6 }, 'gemini-embedding-001')).toBeCloseTo(0.15, 10);
+    expect(
+      estimateCostUsd({ inputTokens: 1e6 }, 'gemini-embedding-001', { batch: true }),
+    ).toBeCloseTo(0.075, 10);
   });
 
   it('throws for unknown models instead of pricing at $0', () => {
