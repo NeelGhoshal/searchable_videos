@@ -234,6 +234,16 @@ export interface DescriptionStore {
    * - Without `promote`, nothing else changes.
    */
   save(d: DescriptionInsert, opts: SaveOptions): Promise<DescriptionRecord>;
+  /**
+   * Makes an existing row the video's current description (C3 amendment,
+   * docs/gates/P2.md). One transaction with the same side effects as
+   * `save({ promote: true })`: lock the row, unset the video's current row, set
+   * this row current, replace the video's `video_aspects` (only when valid).
+   * - Throws if the tenant has no row with this id (including one RLS hides).
+   * - Already current: no writes; returns the record.
+   * - No policy on model, prompt or status: an invalid row may be promoted.
+   */
+  promote(tenantId: string, descriptionId: string): Promise<DescriptionRecord>;
   /** Every `isCurrent` row for the tenant, ordered by videoId ascending. */
   listCurrent(tenantId: string): Promise<DescriptionRecord[]>;
 }

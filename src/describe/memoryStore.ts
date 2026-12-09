@@ -87,29 +87,41 @@ export class InMemoryDescriptionStore implements DescriptionStore {
     });
     this.rows.set(record.id, record);
 
-    if (opts.promote) {
-      for (const [id, row] of this.rows) {
-        if (row.tenantId === record.tenantId && row.videoId === record.videoId && row.isCurrent) {
-          this.rows.set(id, { ...row, isCurrent: false });
-        }
-      }
-      const current = { ...record, isCurrent: true };
-      this.rows.set(record.id, current);
-      this.aspects.delete(record.videoId);
-      if (current.valid && current.description) {
-        this.aspects.set(
-          record.videoId,
-          aspectRows(current.description).map((a) => ({
-            ...a,
-            tenantId: record.tenantId,
-            videoId: record.videoId,
-            descriptionId: record.id,
-          })),
-        );
-      }
-      return structuredClone(current);
-    }
+    if (opts.promote) return structuredClone(this.makeCurrent(record));
     return structuredClone(record);
+  }
+
+  promote(tenantId: string, descriptionId: string): Promise<DescriptionRecord> {
+    const row = this.rows.get(descriptionId);
+    if (!row || row.tenantId !== tenantId) {
+      return Promise.reject(new Error(`promote: no description ${descriptionId} for this tenant`));
+    }
+    if (row.isCurrent) return Promise.resolve(structuredClone(row));
+    return Promise.resolve(structuredClone(this.makeCurrent(row)));
+  }
+
+  /** Shared by `save({ promote: true })` and `promote()`. */
+  private makeCurrent(record: DescriptionRecord): DescriptionRecord {
+    for (const [id, row] of this.rows) {
+      if (row.tenantId === record.tenantId && row.videoId === record.videoId && row.isCurrent) {
+        this.rows.set(id, { ...row, isCurrent: false });
+      }
+    }
+    const current = { ...record, isCurrent: true };
+    this.rows.set(record.id, current);
+    this.aspects.delete(record.videoId);
+    if (current.valid && current.description) {
+      this.aspects.set(
+        record.videoId,
+        aspectRows(current.description).map((a) => ({
+          ...a,
+          tenantId: record.tenantId,
+          videoId: record.videoId,
+          descriptionId: record.id,
+        })),
+      );
+    }
+    return current;
   }
 
   listCurrent(tenantId: string): Promise<DescriptionRecord[]> {

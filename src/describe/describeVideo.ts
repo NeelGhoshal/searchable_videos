@@ -120,6 +120,8 @@ function failed(
  * 1. Cache: a DescriptionStore row for (sha256, model, promptVersion,
  *    schemaVersion) is a hit, whatever its status. A hit makes no Gemini call
  *    and writes one `cache_hit` ledger row. The Files URI is not in the key.
+ *    When promoting, a non-current hit is promoted (behind the step-2 guard;
+ *    a refused hit writes no ledger row).
  * 2. Reprocessing: a miss on a video that already has a current description is
  *    refused when promoting, unless `forceReprocess`.
  * 3. One `describe` call; parse; `semanticChecks` (from C1).
@@ -142,8 +144,22 @@ export async function describeVideo(
     signal?.throwIfAborted();
 
     // 1. Cache.
-    const hit = await descriptions.findByCacheKey(tenantId, cacheKey);
+    let hit = await descriptions.findByCacheKey(tenantId, cacheKey);
     if (hit) {
+      // A cached row saved with --no-promote becomes current on a promoting
+      // run, behind the same reprocess guard as a miss (C3 amendment, P2.md).
+      if (opts.promote && !hit.isCurrent) {
+        if (!opts.forceReprocess) {
+          const current = await descriptions.findCurrent(tenantId, video.id);
+          if (current) {
+            return failed(
+              video,
+              `refused: ${video.externalKey} already has a current description (${current.promptVersion}, ${current.model}); pass --force-reprocess to promote the cached ${hit.promptVersion} row`,
+            );
+          }
+        }
+        hit = await descriptions.promote(tenantId, hit.id);
+      }
       await recordCacheHit(llm, {
         purpose: 'describe',
         model,

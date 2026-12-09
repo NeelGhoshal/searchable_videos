@@ -603,6 +603,32 @@ describe('createPgDescriptionStore round trip', () => {
     });
   });
 
+  it('promote(id) moves the aspect rows to the promoted row; a repeat is a no-op', async () => {
+    const videoId = await seedVideo(a, 9010);
+    const old = await store.save(makeInsert(a, videoId, { sha: 9010 }), { promote: true });
+    const pilot = await store.save(
+      makeInsert(a, videoId, { sha: 9010, promptVersion: 'describe.v3' }),
+      { promote: false },
+    );
+    expect((await aspectsOf(a, videoId)).every((r) => r.description_id === old.id)).toBe(true);
+
+    const rec = await store.promote(a, pilot.id);
+    expect(rec).toMatchObject({ id: pilot.id, isCurrent: true });
+    const rows = await aspectsOf(a, videoId);
+    expect(rows.map((r) => r.aspect)).toEqual(
+      aspectRows(makeDescription())
+        .map((r) => r.aspect)
+        .sort(),
+    );
+    expect(rows.every((r) => r.description_id === pilot.id)).toBe(true);
+
+    expect(await store.promote(a, pilot.id)).toEqual(rec);
+    expect((await aspectsOf(a, videoId)).map((r) => r.aspect)).toEqual(rows.map((r) => r.aspect));
+    // Another tenant cannot promote it (RLS hides the row).
+    await expect(store.promote(b, old.id)).rejects.toThrow(/no description/);
+    expect((await store.findCurrent(a, videoId))?.id).toBe(pilot.id);
+  });
+
   it('a later promote replaces the aspect rows; a needs_review promote leaves none', async () => {
     const videoId = await seedVideo(a, 9003);
     await store.save(makeInsert(a, videoId, { sha: 9003 }), { promote: true });

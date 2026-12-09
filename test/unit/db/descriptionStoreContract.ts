@@ -171,6 +171,41 @@ export function describeDescriptionStoreContract(name: string, h: ContractHarnes
       expect(cur?.valid).toBe(false);
     });
 
+    it('promote(id) makes a --no-promote row current and unsets the old one', async () => {
+      const { a } = h.tenants();
+      const v = await video(a);
+      const old = await store.save(insertFor(a, v, { promptVersion: 'describe.v2' }), {
+        promote: true,
+      });
+      const pilot = await store.save(insertFor(a, v, { promptVersion: 'describe.v3' }), {
+        promote: false,
+      });
+      const rec = await store.promote(a, pilot.id);
+      expect(DescriptionRecord.safeParse(rec).success).toBe(true);
+      expect(rec).toMatchObject({ id: pilot.id, isCurrent: true });
+      expect((await store.findCurrent(a, v.videoId))?.id).toBe(pilot.id);
+      const all = await store.listForVideo(a, v.videoId);
+      expect(all.find((r) => r.id === old.id)?.isCurrent).toBe(false);
+      expect(all.filter((r) => r.isCurrent)).toHaveLength(1);
+    });
+
+    it('promote(id) on the current row is a no-op that returns it', async () => {
+      const { a } = h.tenants();
+      const v = await video(a);
+      const cur = await store.save(insertFor(a, v), { promote: true });
+      expect(await store.promote(a, cur.id)).toEqual(cur);
+      expect((await store.findCurrent(a, v.videoId))?.id).toBe(cur.id);
+    });
+
+    it('promote(id) throws for an unknown id and for another tenant’s row', async () => {
+      const { a, b } = h.tenants();
+      const v = await video(a);
+      const rec = await store.save(insertFor(a, v), { promote: false });
+      await expect(store.promote(a, randomUUID())).rejects.toThrow(/no description/);
+      await expect(store.promote(b, rec.id)).rejects.toThrow(/no description/);
+      expect(await store.findCurrent(a, v.videoId)).toBeNull();
+    });
+
     it('listForVideo is empty for an unknown video and scoped to the tenant', async () => {
       const { a, b } = h.tenants();
       const v = await video(a);

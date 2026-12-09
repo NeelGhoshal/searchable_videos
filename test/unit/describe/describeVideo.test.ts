@@ -439,4 +439,61 @@ describe('describeVideo: reprocessing', () => {
     ).toBe(true);
     expect(await s.descriptions.listForVideo(TENANT, video.id)).toHaveLength(2);
   });
+
+  it('a forced promoting run promotes a cached --no-promote row with 0 calls', async () => {
+    const s = setup([rawOf(jsonOf(validDescription())), rawOf(jsonOf(validDescription()))]);
+    const video = makeVideo(1);
+    const v1 = await describeVideo(video, s.deps, PROMOTE);
+    const v2deps = { ...s.deps, prompt: PROMPT_V2 };
+    const pilot = await describeVideo(video, v2deps, { promote: false, forceReprocess: false });
+    expect(pilot.record?.isCurrent).toBe(false);
+    const callsBefore = s.client.calls.length;
+
+    const runId = randomUUID();
+    const out = await describeVideo(
+      video,
+      { ...v2deps, runId },
+      { promote: true, forceReprocess: true },
+    );
+    expect(out).toMatchObject({ status: 'ok', cached: true, calls: 0, costUsd: 0 });
+    expect(out.record).toMatchObject({ id: pilot.record?.id, isCurrent: true });
+    expect(s.client.calls).toHaveLength(callsBefore);
+    expect((await s.descriptions.findCurrent(TENANT, video.id))?.id).toBe(pilot.record?.id);
+    expect(
+      s.descriptions.aspectsOf(video.id).every((a) => a.descriptionId === pilot.record?.id),
+    ).toBe(true);
+    const all = await s.descriptions.listForVideo(TENANT, video.id);
+    expect(all.find((r) => r.id === v1.record?.id)?.isCurrent).toBe(false);
+    const rows = s.ledger.rows.filter((r) => r.call.runId === runId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.call).toMatchObject({
+      cacheHit: true,
+      attempts: 0,
+      promptVersion: 'describe.v2',
+    });
+  });
+
+  it('refuses to promote a cached row over a current one unless forced, with no ledger row', async () => {
+    const s = setup([rawOf(jsonOf(validDescription())), rawOf(jsonOf(validDescription()))]);
+    const video = makeVideo(1);
+    const v1 = await describeVideo(video, s.deps, PROMOTE);
+    const v2deps = { ...s.deps, prompt: PROMPT_V2 };
+    await describeVideo(video, v2deps, { promote: false, forceReprocess: false });
+
+    const runId = randomUUID();
+    const refused = await describeVideo(video, { ...v2deps, runId }, PROMOTE);
+    expect(refused.status).toBe('failed');
+    expect(refused.error).toMatch(/--force-reprocess to promote the cached describe\.v2 row/);
+    expect((await s.descriptions.findCurrent(TENANT, video.id))?.id).toBe(v1.record?.id);
+    expect(s.ledger.rows.filter((r) => r.call.runId === runId)).toHaveLength(0);
+  });
+
+  it('a cached row that is already current is returned as is', async () => {
+    const s = setup([rawOf(jsonOf(validDescription()))]);
+    const video = makeVideo(1);
+    const first = await describeVideo(video, s.deps, PROMOTE);
+    const again = await describeVideo(video, s.deps, PROMOTE);
+    expect(again).toMatchObject({ cached: true, calls: 0 });
+    expect(again.record).toEqual(first.record);
+  });
 });

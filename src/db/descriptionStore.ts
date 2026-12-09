@@ -5,8 +5,8 @@ import {
   DescriptionRecord,
   type DescriptionStore,
 } from '../schemas/description.js';
-import { aspectRows, denormalize } from '../schemas/videoDescription.js';
-import { withTenant } from './client.js';
+import { aspectRows, denormalize, type VideoDescription } from '../schemas/videoDescription.js';
+import { withTenant, type Tx } from './client.js';
 import type { VideoDescriptions } from './types.js';
 
 const UUID = z.uuid();
@@ -59,6 +59,55 @@ function pgViolation(err: unknown, code: string, constraint: string): boolean {
 }
 
 /**
+ * Shared by `save({ promote: true })` and `promote()` (C3 amendment): unset the
+ * video's current row, set `id` current, and replace the video's
+ * `video_aspects` from the description when the row is valid.
+ */
+async function makeCurrent(
+  trx: Tx,
+  r: {
+    tenantId: string;
+    videoId: string;
+    id: string;
+    valid: boolean;
+    description: VideoDescription | null;
+  },
+): Promise<void> {
+  // Order matters: the old row must stop being current before the new one starts.
+  await trx
+    .updateTable('video_descriptions')
+    .set({ is_current: false })
+    .where('video_id', '=', r.videoId)
+    .where('is_current', '=', true)
+    .execute();
+  await trx
+    .updateTable('video_descriptions')
+    .set({ is_current: true })
+    .where('id', '=', r.id)
+    .execute();
+  await trx.deleteFrom('video_aspects').where('video_id', '=', r.videoId).execute();
+  const aspects = r.valid && r.description ? aspectRows(r.description) : [];
+  if (aspects.length > 0) {
+    await trx
+      .insertInto('video_aspects')
+      .values(
+        aspects.map((a) => ({
+          tenant_id: r.tenantId,
+          video_id: r.videoId,
+          description_id: r.id,
+          aspect: a.aspect,
+          polarity: a.polarity,
+          intensity: a.intensity,
+          start_sec: a.startSec,
+          complaint_count: a.complaintCount,
+          praise_count: a.praiseCount,
+        })),
+      )
+      .execute();
+  }
+}
+
+/**
  * Postgres-backed DescriptionStore (contract C3). Every call runs inside
  * `withTenant`, so RLS scopes the rows. The doc comments in
  * src/schemas/description.ts are normative.
@@ -106,7 +155,6 @@ export function createPgDescriptionStore(): DescriptionStore {
     async save(input, opts) {
       const d = DescriptionInsert.parse(input);
       const denorm = d.description === null ? null : denormalize(d.description);
-      const aspects = d.description === null ? [] : aspectRows(d.description);
       const valid = d.status !== 'needs_review';
       try {
         const row = await withTenant(d.tenantId, async (trx) => {
@@ -153,37 +201,13 @@ export function createPgDescriptionStore(): DescriptionStore {
             .executeTakeFirstOrThrow();
 
           if (opts.promote) {
-            // Order matters: the old row must stop being current before the new one starts.
-            await trx
-              .updateTable('video_descriptions')
-              .set({ is_current: false })
-              .where('video_id', '=', d.videoId)
-              .where('is_current', '=', true)
-              .execute();
-            await trx
-              .updateTable('video_descriptions')
-              .set({ is_current: true })
-              .where('id', '=', inserted.id)
-              .execute();
-            await trx.deleteFrom('video_aspects').where('video_id', '=', d.videoId).execute();
-            if (valid && aspects.length > 0) {
-              await trx
-                .insertInto('video_aspects')
-                .values(
-                  aspects.map((a) => ({
-                    tenant_id: d.tenantId,
-                    video_id: d.videoId,
-                    description_id: inserted.id,
-                    aspect: a.aspect,
-                    polarity: a.polarity,
-                    intensity: a.intensity,
-                    start_sec: a.startSec,
-                    complaint_count: a.complaintCount,
-                    praise_count: a.praiseCount,
-                  })),
-                )
-                .execute();
-            }
+            await makeCurrent(trx, {
+              tenantId: d.tenantId,
+              videoId: d.videoId,
+              id: inserted.id,
+              valid,
+              description: d.description,
+            });
           }
           return trx
             .selectFrom('video_descriptions')
@@ -204,6 +228,46 @@ export function createPgDescriptionStore(): DescriptionStore {
         }
         throw err;
       }
+    },
+
+    async promote(tenantId, descriptionId) {
+      const id = UUID.parse(descriptionId);
+      const row = await withTenant(tenantId, async (trx) => {
+        const target = await trx
+          .selectFrom('video_descriptions')
+          .select('video_id')
+          .where('id', '=', id)
+          .executeTakeFirst();
+        if (!target) throw new Error(`promote: no description ${id} for this tenant`);
+        // Same lock order as save(): the video first, then the description row.
+        await trx
+          .selectFrom('videos')
+          .select('id')
+          .where('id', '=', target.video_id)
+          .forUpdate()
+          .executeTakeFirst();
+        const locked = await trx
+          .selectFrom('video_descriptions')
+          .selectAll()
+          .where('id', '=', id)
+          .forUpdate()
+          .executeTakeFirstOrThrow();
+        if (locked.is_current) return locked;
+        const rec = rowToDescriptionRecord(locked);
+        await makeCurrent(trx, {
+          tenantId: rec.tenantId,
+          videoId: rec.videoId,
+          id: rec.id,
+          valid: rec.valid,
+          description: rec.description,
+        });
+        return trx
+          .selectFrom('video_descriptions')
+          .selectAll()
+          .where('id', '=', id)
+          .executeTakeFirstOrThrow();
+      });
+      return rowToDescriptionRecord(row);
     },
 
     async listCurrent(tenantId) {
